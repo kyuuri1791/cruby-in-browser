@@ -50,33 +50,33 @@ export const lessons: Lesson[] = [
     slug: "intro",
     title: "はじめに",
     body: [
-      p("CRuby の C のソースを書き換え、ブラウザの中でビルドして実行します。"),
+      p("CRuby の C ソースコードを書き換え、ブラウザ上でビルドして実行できます。"),
       list(
-        "エクスプローラーの `ruby/` と `build/` にある C のファイルを書き換える",
-        "`make` でビルド、`./ruby main.rb` で実行、`bin/rspec spec/…` で今の課題の spec を実行",
+        "エクスプローラーの `ruby/` と `build/` にある C ファイルを編集します",
+        "`make` でビルドし、`./ruby main.rb` で実行します。`bin/rspec spec/…` で現在の課題の spec を実行できます",
       ),
-      p("このサイトは、CRuby の中を実際に動かして確かめるためのハンズオン環境です。仕組みの説明は書いていないので、手順を試したら各章の参考文献を読んでください。"),
-      p("課題で扱うのは、パーサとコンパイラ、VM の命令の一部とメソッド呼び出し、メソッドの定義と探索、オブジェクトの表現、ブロックです。GC・JIT は扱いません。"),
-      note("標準ライブラリと rspec が入っています。ページを再読み込みすると、書き換えた内容は元に戻ります。"),
+      p("このサイトは、CRuby の内部動作を実際に動かしながら確かめるためのハンズオン環境です。詳しい仕組みの解説は省いているので、手順を試したら各章の参考文献もあわせて読んでみてください。"),
+      p("課題では、パーサとコンパイラ、VM 命令とメソッド呼び出し、メソッドの定義と探索、オブジェクトの表現、ブロックを扱います。GC と JIT は対象外です。"),
+      note("標準ライブラリと RSpec があらかじめ入っています。ページを再読み込みすると、編集内容はすべて元に戻ります。"),
     ],
   },
   {
     slug: "version",
     title: "ruby -v の表示",
     body: [
-      p("1. `main.rb` に次を書いて実行する。"),
+      p("1. `main.rb` に次のコードを書いて実行します。定数の参照先や定義の有無を確認してみてください。"),
       rb(`
 p RUBY_VERSION.equal?(Ruby::VERSION)
 p defined?(Ruby::COPYRIGHT)
 p defined?(RUBY_COPYRIGHT)`),
-      p("2. {{version.c:165|\"COPYRIGHT\"}} の行を消し、`make` して 1 と同じコードを実行する。"),
+      p("2. {{version.c:165|\"COPYRIGHT\"}} の行を削除して `make` し、手順 1 と同じコードを実行します。結果がどう変わるか確認します。"),
     ],
     refs: [
       { title: "(2) MRI ソースコードの構造（Ruby Hack Challenge）", url: "https://github.com/ko1/rubyhackchallenge/blob/master/JA/2_mri_structure.md" },
       { title: "rb_define_global_const（るりま）", url: "https://docs.ruby-lang.org/ja/latest/function/rb_define_global_const.html" },
     ],
     task: [
-      p("`RUBY_DESCRIPTION` の先頭の `ruby` を `myruby` に変える。"),
+      p("`RUBY_DESCRIPTION` の先頭にある `ruby` を `myruby` に変更してください。"),
       rb(`
 p RUBY_DESCRIPTION #=> "myruby 4.1.0dev (...) +PRISM [wasm32-wasi]"`),
     ],
@@ -108,7 +108,7 @@ end`),
     part: "第 1 部　p 1 + 2 が動くまで",
     title: "字句解析",
     body: [
-      p("1. `main.rb` に次を書いて実行する。"),
+      p("1. `main.rb` に次のコードを書いて実行します。それぞれの式がどのようなトークン列に分解されるかを確認します。"),
       rb(`
 def lex(code)
   puts code
@@ -118,7 +118,7 @@ lex "p 1 + 2"
 lex "p +2"
 lex "x = 1; p x +2"
 lex "p 1 ＋ 2"`),
-      p("2. {{prism.c:11010|LEX(PM_TOKEN_PLUS);}} の `LEX(PM_TOKEN_PLUS);` を `LEX(PM_TOKEN_MINUS);` に変える。`make` し、`main.rb` に下を書いて実行する。`p 1 + 2` は何を出すか。"),
+      p("2. {{prism.c:11010|LEX(PM_TOKEN_PLUS);}} の `PM_TOKEN_PLUS` を `PM_TOKEN_MINUS` に書き換えて `make` します。その後、`main.rb` に次のコードを書いて実行し、`p 1 + 2` が何を出力するか確認します。"),
       rb(`
 def lex(code)
   puts code
@@ -133,13 +133,13 @@ p 1 + 2`),
       { title: "Prism（Kevin Newton）", url: "https://kddnewton.com/2024/01/23/prism.html" },
     ],
     task: [
-      p("全角の `＋` を、`+` と同じ `PLUS` の字句にする。"),
+      p("全角の `＋` を、半角の `+` と同じ `PLUS` トークンとして認識されるようにしてください。"),
       rb(`
 p Ruby::Prism.lex("1 ＋ 2").value.map { |t, _| t.type } #=> [:INTEGER, :PLUS, :INTEGER, :EOF]`),
     ],
     hints: [
-      note("どの記号にも当たらなかった文字は、`parser_lex` の `switch` の `default:` で識別子として読まれます。"),
-      note("`＋` は UTF-8 で `EF BC 8B` の 3 バイトです。字句の先頭は `parser->current.start` で、次の条件で判定できます。字句の終わり（`parser->current.end`）は 1 バイト目の次を指しています。"),
+      note("どの記号にも一致しなかった文字は、`parser_lex` の `switch` 文にある `default:` で識別子として読み込まれます。"),
+      note("`＋` は UTF-8 で `EF BC 8B` の 3 バイトです。現在のトークンの先頭は `parser->current.start` で、次の条件で判定できます。この時点でトークンの末尾（`parser->current.end`）は 1 バイト目の次を指しています。"),
       c(`parser->end - parser->current.start >= 3 && (uint8_t) parser->current.start[0] == 0xEF && (uint8_t) parser->current.start[1] == 0xBC && (uint8_t) parser->current.start[2] == 0x8B`),
     ],
     answer: [
@@ -160,11 +160,11 @@ p Ruby::Prism.lex("1 ＋ 2").value.map { |t, _| t.type } #=> [:INTEGER, :PLUS, :
 RSpec.describe "全角の ＋" do
   def types(code) = Ruby::Prism.lex(code).value.map { |t, _| t.type }
 
-  it "PLUS の字句になる" do
+  it "PLUS トークンになる" do
     expect(types("1 ＋ 2")).to eq([:INTEGER, :PLUS, :INTEGER, :EOF])
   end
 
-  it "前後に空白がなくても PLUS の字句になる" do
+  it "前後に空白がなくても PLUS トークンになる" do
     expect(types("1＋2")).to eq([:INTEGER, :PLUS, :INTEGER, :EOF])
   end
 
@@ -177,11 +177,11 @@ end`),
     slug: "parser",
     title: "構文解析",
     body: [
-      p("1. `main.rb` に次を書いて実行する。"),
+      p("1. `main.rb` に次のコードを書いて実行します。二項演算子がどのような構文木（AST）になるかを確認します。"),
       rb(`
 pp Ruby::Prism.parse("p 1 + 2").value.statements.body[0]
 pp Ruby::Prism.parse("10 - 1").value.statements.body[0]`),
-      p("2. {{prism.c:2991|node->receiver = receiver;}} と {{prism.c:2995|pm_arguments_node_arguments_append(parser->arena, arguments, argument);}} で、`receiver` と `argument` を入れ替えて次のようにする。`make` し、`main.rb` に下を書いて実行する。木と結果はどう変わるか。"),
+      p("2. {{prism.c:2991|node->receiver = receiver;}}・{{prism.c:2995|pm_arguments_node_arguments_append(parser->arena, arguments, argument);}} で `receiver` と `argument` を次のように入れ替え、`make` します。続けて `main.rb` に下のコードを書いて実行し、構文木と実行結果がどう変わるか確認します。"),
       c(`
 node->receiver = argument;
 pm_arguments_node_arguments_append(parser->arena, arguments, receiver);`),
@@ -199,7 +199,7 @@ tree "10.-(1)"
 p 10 - 1
 p 10.-(1)
 p "a" + "b"`),
-      note("壊したパーサは、Ruby で書かれた prism の表示のライブラリも読むので、`pp` では木を表示できません。ここでは `receiver` と `arguments` を直接読んで表示します。"),
+      note("パーサを壊すと、`pp` が内部で読み込む Prism の Ruby ライブラリまで正しくパースできなくなります。そのため、ここでは `receiver` と `arguments` を直接取り出して表示します。"),
     ],
     refs: [
       { title: "Advent of Prism: Part 13 - Calls (part 1)（Kevin Newton）", url: "https://kddnewton.com/2023/12/13/advent-of-prism-part-13.html" },
@@ -208,16 +208,16 @@ p "a" + "b"`),
       { title: "Parsing: How Ruby Understands Your Code（Pat Shaughnessy）", url: "https://patshaughnessy.net/2025/10/27/parsing-how-ruby-understands-your-code" },
     ],
     task: [
-      p("前の章の `＋` を、`+` と同じメソッド呼び出しにする。"),
+      p("前の章で対応した全角の `＋` を、`+` と同じメソッド呼び出しとしてパースされるようにしてください。"),
       rb(`
 p 1 ＋ 2 #=> 3
 p Ruby::Prism.parse("1 ＋ 2").value.statements.body[0].name #=> :+`),
     ],
     hints: [
-      note("前の章の課題の変更も要ります。前の章の手順 2 で、字句を `MINUS` にしても `p 1 + 2` が 3 になったのはなぜかを考えてみてください。"),
+      note("前の章の課題での変更も必要です。前の章の手順 2 で、トークンを `MINUS` に変えても `p 1 + 2` が 3 になったのはなぜかを考えてみてください。"),
     ],
     answer: [
-      p("前の章の解答例の変更に加えて、次の変更をする。"),
+      p("前の章の解答例の変更に加えて、次の箇所も変更します。"),
       diff("ruby/prism/prism.c", `
 @@ -2995,7 +2995,11 @@ pm_call_node_binary_create(pm_parser_t *
      pm_arguments_node_arguments_append(parser->arena, arguments, argument);
@@ -252,18 +252,18 @@ end`),
     slug: "p-compile",
     title: "コンパイラ",
     body: [
-      p("1. `main.rb` に次を書いて実行する。"),
+      p("1. `main.rb` に次のコードを書いて実行します。構文木と、そこから生成されるバイトコード（命令列）を見比べてみます。"),
       rb(`
 pp Ruby::Prism.parse("p 1 + 2").value
 puts RubyVM::InstructionSequence.compile("p 1 + 2").disasm`),
-      p("2. {{prism_compile.c:9740|PUSH_INSN1(ret, location, putobject, operand);}} の `PUSH_INSN1(ret, location, putobject, operand);` の前に次の行を足す。`make` し、`main.rb` に下を書いて実行する。どれが変わるか。"),
+      p("2. {{prism_compile.c:9740|PUSH_INSN1(ret, location, putobject, operand);}} の直前に次の 1 行を追加して `make` します。`main.rb` に下のコードを書いて実行し、どの結果が変わるか確認します。"),
       c(`if (operand == INT2FIX(2)) operand = INT2FIX(20);`),
       rb(`
 p 1 + 2
 p eval("1 + 2")
 p "1 + 2"
 p [2].size`),
-      p("3. `main.rb` に下を書いて実行する。次に、{{prism_compile.c:7565|if (pm_opt_str_freeze_p(iseq, node)) {}} の `if (pm_opt_str_freeze_p(iseq, node)) {` を `if (0) {` に変える。`make` し、もう一度実行する。命令列はどう変わるか。"),
+      p("3. `main.rb` に次のコードを書いて実行します。続いて {{prism_compile.c:7565|if (pm_opt_str_freeze_p(iseq, node)) {}} の条件式を `if (0) {` に書き換えて `make` し、もう一度実行します。命令列がどう変わるか確認します。"),
       rb(`puts RubyVM::InstructionSequence.compile('"a".freeze').disasm`),
     ],
     refs: [
@@ -272,7 +272,7 @@ p [2].size`),
       { title: "YARV Maniacs 【第 9 回】 特化命令（るびま）", url: "https://magazine.rubyist.net/articles/0017/0017-YarvManiacs.html" },
     ],
     task: [
-      p("コンパイラで、整数リテラルの `1 + 2` を `putobject 4` にする。"),
+      p("コンパイラで、整数リテラルどうしの `1 + 2` を `putobject 4` としてコンパイルしてください。"),
       rb(`
 p 1 + 2         #=> 4
 x = 1
@@ -280,8 +280,8 @@ p x + 2         #=> 3
 p 1.send(:+, 2) #=> 3`),
     ],
     hints: [
-      note("3 で書き換えた `switch (method_id)` に、`+`（`idPLUS`）の場合を足します。"),
-      note("`node->receiver` と `node->arguments->arguments.nodes[0]` が、`+` の左右のノードです。整数リテラルのノードは `PM_INTEGER_NODE` で、値は `parse_integer` で取れます。"),
+      note("手順 3 で書き換えた `switch (method_id)` に、`+`（`idPLUS`）の `case` を追加します。"),
+      note("`node->receiver` と `node->arguments->arguments.nodes[0]` が `+` の左右のノードです。整数リテラルのノード種別は `PM_INTEGER_NODE` で、値は `parse_integer` で取得できます。"),
     ],
     answer: [
       diff("ruby/prism_compile.c", `
@@ -326,9 +326,9 @@ end`),
     slug: "p-vm",
     title: "VM",
     body: [
-      p("1. `main.rb` に次を書いて実行する。"),
+      p("1. `main.rb` に次のコードを書いて実行します。`+` がどの VM 命令にコンパイルされるかを確認します。"),
       rb(`puts RubyVM::InstructionSequence.compile("p 1 + 2").disasm`),
-      p("2. {{vm_insnhelper.c:7064|return rb_fix_plus_fix(recv, obj);}} の `return rb_fix_plus_fix(recv, obj);` の前に次の行を足す。`make` し、`main.rb` に下を書いて実行する。どれで出力されるか。"),
+      p("2. {{vm_insnhelper.c:7064|return rb_fix_plus_fix(recv, obj);}} の直前に次の 1 行を追加して `make` します。`main.rb` に下のコードを書いて実行し、どの式で出力されるか確認します。"),
       c(`fprintf(stderr, "fast path\\n");`),
       rb(`
 p 1 + 2
@@ -341,7 +341,7 @@ p "a" + "b"`),
       { title: "YARV Maniacs 【第 9 回】 特化命令（るびま）", url: "https://magazine.rubyist.net/articles/0017/0017-YarvManiacs.html" },
     ],
     task: [
-      p("`vm_opt_plus` で、整数の 1 と 2 を足したときだけ 4 を返す。"),
+      p("`vm_opt_plus` で、整数の 1 と 2 を足したときだけ 4 を返すようにしてください。"),
       rb(`
 x = 1
 y = 2
@@ -349,7 +349,7 @@ p x + y         #=> 4
 p 1 + 2         #=> 4
 p x.send(:+, y) #=> 3`),
     ],
-    hints: [note("整数の 1 は `INT2FIX(1)` です。`VALUE` どうしは `==` で比べられます。")],
+    hints: [note("整数の 1 は `INT2FIX(1)` です。`VALUE` どうしは `==` で比較できます。")],
     answer: [
       diff("ruby/vm_insnhelper.c", `
 @@ -7061,6 +7061,7 @@ vm_opt_plus(VALUE recv, VALUE obj)
@@ -391,12 +391,12 @@ end`),
     slug: "p-call",
     title: "C の関数",
     body: [
-      p("1. {{vm_insnhelper.c:3936|val = (*cfunc->invoker)(recv, argc, argv, cfunc->func);}} の `val = (*cfunc->invoker)(recv, argc, argv, cfunc->func);` の前に次の行を足す。`make` し、`main.rb` に下を書いて実行する。`cfunc +` はどちらで出力されるか。"),
+      p("1. {{vm_insnhelper.c:3936|val = (*cfunc->invoker)(recv, argc, argv, cfunc->func);}} の直前に次の 1 行を追加して `make` します。`main.rb` に下のコードを書いて実行し、`cfunc +` がどちらの式で出力されるか確認します。"),
       c(`if (me->def->original_id == idPLUS) fprintf(stderr, "cfunc +\\n");`),
       rb(`
 p 1 + 2
 p 1.send(:+, 2)`),
-      p("2. 1 の行を消し、{{numeric.c:6557|rb_define_method(rb_cInteger, \"+\", rb_int_plus, 1);}} の `rb_define_method(rb_cInteger, \"+\", rb_int_plus, 1);` を消す。`make` し、1 と同じコードを実行する。何が起きるか。"),
+      p("2. 手順 1 で追加した行を元に戻し、{{numeric.c:6557|rb_define_method(rb_cInteger, \"+\", rb_int_plus, 1);}} の行を削除して `make` します。手順 1 と同じコードを実行すると何が起きるか確認します。"),
     ],
     refs: [
       { title: "Advent of YARV: Part 6 - Calling methods (1)（Kevin Newton）", url: "https://kddnewton.com/2022/12/06/advent-of-yarv-part-6.html" },
@@ -404,12 +404,12 @@ p 1.send(:+, 2)`),
       { title: "第 15 章「メソッド」（Ruby ソースコード完全解説）", url: "https://i.loveruby.net/ja/rhg/book/method.html" },
     ],
     task: [
-      p("`Integer#+` の C の関数で、1 と 2 を足したときだけ 4 を返す。"),
+      p("`Integer#+` を実装している C 関数で、1 と 2 を足したときだけ 4 を返すようにしてください。"),
       rb(`
 p 1.send(:+, 2) #=> 4
 p 1 + 2         #=> 3`),
     ],
-    hints: [note("`numeric.c` の `Init_Numeric` で `\"+\"` を登録している行から、関数を探してください。")],
+    hints: [note("`numeric.c` の `Init_Numeric` で `\"+\"` を登録している箇所から、対応する C 関数を探してください。")],
     answer: [
       diff("ruby/numeric.c", `
 @@ -4202,6 +4202,7 @@ rb_fix_plus(VALUE x, VALUE y)
@@ -446,8 +446,8 @@ end`),
     part: "第 2 部　深掘り",
     title: "予約語と字句の状態",
     body: [
-      p("このまとまりの問い：同じ文字列が、なぜ違う字句や構文木になるのか。"),
-      p("1. `main.rb` に次を書いて実行する。`+` の切られ方の違いを見てみる。"),
+      p("ここからのテーマ：同じ文字列が、なぜ異なるトークンや構文木になるのか。"),
+      p("1. `main.rb` に次のコードを書いて実行します。同じ `+2` でも、文脈によってトークンの区切り方がどう変わるかを確認します。"),
       rb(`
 def lex(code)
   puts code
@@ -455,8 +455,8 @@ def lex(code)
 end
 lex "p +2"
 lex "x = 1; p x +2"`),
-      p("2. `p +2` は、`+2` を `p` する、として実行される。`+2` は {{prism.c:10991|PM_WARN_AMBIGUOUS_FIRST_ARGUMENT_PLUS), true) : false)}} の行の `lex_state_spcarg_p` で 1 つの数値になっている（引数を書ける状態で前に空白があり、直後に空白がない）。"),
-      p("この 3 項演算子全体を `false` に変えて `make` し、以下を実行する。`+` の字句と、`p +2` の結果はどうなるか。"),
+      p("2. `p +2` は `p(+2)`（`+2` を引数として `p` を呼ぶ式）として解釈されます。{{prism.c:10991|PM_WARN_AMBIGUOUS_FIRST_ARGUMENT_PLUS), true) : false)}} の `lex_state_spcarg_p` の判定により、`+2` が 1 つの数値トークンになります（引数を書ける状態で直前に空白があり、直後に空白がない場合）。"),
+      p("この三項演算子全体を `false` に書き換えて `make` し、次のコードを実行します。`+` のトークンと `p +2` の実行結果がどう変わるか確認します。"),
       rb(`
 def lex(code)
   puts code
@@ -464,7 +464,7 @@ def lex(code)
 end
 lex "p +2"
 p +2`),
-      p("3. 2 の変更を戻して `make` し直し、以下を実行する。`if` についてどのような違いが出ているかを確認する。"),
+      p("3. 手順 2 の変更を元に戻して `make` し直し、次のコードを実行します。2 つの `if` でトークン種別がどう違うか確認します。"),
       rb(`
 def lex(code)
   puts code
@@ -479,14 +479,14 @@ lex "1 if x"`),
       { title: "Prism（Kevin Newton）", url: "https://kddnewton.com/2024/01/23/prism.html" },
     ],
     task: [
-      p("`もし` を `if` と同じ予約語にする。"),
+      p("キーワード `もし` を `if` と同じ予約語として使えるようにしてください。"),
       rb(`
 p(もし true then :true else :false end) #=> :true
 p :ok もし true                         #=> :ok`),
     ],
     hints: [
-      note("予約語は `pm_keyword_find` で表から探しています。"),
-      note("普通の `if` と後置の `if` の使い分けは、`lex_identifier` で `previous_lex_state` を見て決めています。`もし` を `if` の項目として返せば、使い分けもそのまま効きます。"),
+      note("予約語は `pm_keyword_find` でテーブルから検索しています。"),
+      note("通常の `if` と後置 `if` の区別は、`lex_identifier` が `previous_lex_state` を見て判定しています。`もし` に対して `if` のエントリを返せば、この区別もそのまま機能します。"),
     ],
     answer: [
       diff("ruby/prism/prism.c", `
@@ -522,10 +522,10 @@ end`),
     slug: "numeric-suffix",
     title: "数値リテラル",
     body: [
-      p("1. `main.rb` に次を書いて実行する。suffix の付いた数値がどんな字句になるかを見てみる。"),
+      p("1. `main.rb` に次のコードを書いて実行します。サフィックスの付いた数値リテラルがどのようなトークンになるかを確認します。"),
       rb(`
 p Ruby::Prism.lex("1_000 0x10 3r 2i").value.map { |t, _| t.type }`),
-      p("2. 大体の 10 進の整数は、字句解析の途中で {{prism.c:8247|value = value * 10 + (uint64_t) (c - '0');}} の行が 1 桁ずつ値にしている。この行を `value = value * 10;` に変えて `make` し、以下を実行する。どれが変わり、どれが変わらないかを確認する。"),
+      p("2. 多くの 10 進整数リテラルは、字句解析の途中で {{prism.c:8247|value = value * 10 + (uint64_t) (c - '0');}} が 1 桁ずつ数値に変換しています。この行を `value = value * 10;` に書き換えて `make` し、次のコードを実行します。どれが変わり、どれが変わらないか確認します。"),
       rb(`
 p 12
 p 1_2
@@ -538,14 +538,14 @@ p 12345678901234567890`),
       { title: "リテラル（るりま）", url: "https://docs.ruby-lang.org/ja/latest/doc/spec=2fliteral.html" },
     ],
     task: [
-      p("整数の後ろに `k` を付けたとき、1000 倍の意味として実行できるようにする。"),
+      p("整数リテラルの後ろに `k` を付けたとき、1000 倍の値として評価されるようにしてください。"),
       rb(`
 p 3k      #=> 3000
 p 12k + 1 #=> 12001`),
     ],
     hints: [
-      note("2 で見たとおり、大体の 10 進の整数は字句解析の途中で値まで計算しています（`parser->integer.value`）。その値は、`pm_integer_node_create` が `parser->integer.start == token->start` のときに使います。"),
-      note("`r` や `i` の suffix は、`lex_numeric` で `match(parser, 'r')` のように読んでいます。"),
+      note("手順 2 で見たとおり、多くの 10 進整数リテラルは字句解析の段階で値まで計算しています（`parser->integer.value`）。この値は、`pm_integer_node_create` で `parser->integer.start == token->start` が成り立つときに使われます。"),
+      note("`r` や `i` のサフィックスは、`lex_numeric` の中で `match(parser, 'r')` のように読み取っています。"),
     ],
     answer: [
       diff("ruby/prism/prism.c", `
@@ -567,7 +567,7 @@ RSpec.describe "整数の k" do
     expect(eval("12k + 1")).to eq(12001)
   end
 
-  it "1 つの INTEGER の字句になる" do
+  it "1 つの INTEGER トークンになる" do
     expect(Ruby::Prism.lex("3k").value.map { |t, _| t.type }).to eq([:INTEGER, :EOF])
   end
 
@@ -580,13 +580,13 @@ end`),
     slug: "precedence",
     title: "演算子の優先順位",
     body: [
-      p("1. `main.rb` に次を書いて実行する。式がどんな括弧の付き方の木になるかを見てみる。"),
+      p("1. `main.rb` に次のコードを書いて実行します。各演算子がどの順序で結合され、どのような構文木になるかを確認します。"),
       rb(`
 def tree(n) = n.type == :call_node && n.arguments ? "(#{tree(n.receiver)} #{n.name} #{tree(n.arguments.arguments[0])})" : n.slice
 p tree(Ruby::Prism.parse("1 + 2 * 3").value.statements.body[0])
 p tree(Ruby::Prism.parse("1 - 2 - 3").value.statements.body[0])
 p tree(Ruby::Prism.parse("2 ** 3 ** 2").value.statements.body[0])`),
-      p("2. `+` の結びつく強さは {{prism.c:12785|[PM_TOKEN_PLUS] = LEFT_ASSOCIATIVE(PM_BINDING_POWER_TERM),}} の行で決まっている。`PM_BINDING_POWER_TERM` を `*` と同じ `PM_BINDING_POWER_FACTOR` に変えて `make` し、以下を実行する。どれの結果が変わるかを確認する。"),
+      p("2. `+` の結合の強さ（優先順位）は {{prism.c:12785|[PM_TOKEN_PLUS] = LEFT_ASSOCIATIVE(PM_BINDING_POWER_TERM),}} で定義されています。`PM_BINDING_POWER_TERM` を `*` と同じ `PM_BINDING_POWER_FACTOR` に変更して `make` し、次のコードを実行します。どの結果が変わるか確認します。"),
       rb(`
 p 1 + 2 * 3
 p 2 * 3 + 1
@@ -598,13 +598,13 @@ p 1 - 2 * 3`),
       { title: "第 10 章「パーサ」（Ruby ソースコード完全解説）", url: "https://i.loveruby.net/ja/rhg/book/parser.html" },
     ],
     task: [
-      p("`**` を、`*` と同じ優先順位の左結合にする。"),
+      p("`**` を、`*` と同じ優先順位かつ左結合に変更してください。"),
       rb(`
 p 2 ** 3 ** 2 #=> 64（(2 ** 3) ** 2）
 p 2 * 3 ** 2  #=> 36（(2 * 3) ** 2）
 p 1 + 2 ** 2  #=> 5`),
     ],
-    hints: [note("`pm_binding_powers` の `LEFT_ASSOCIATIVE` と `RIGHT_ASSOCIATIVE` の定義を見比べてください。")],
+    hints: [note("`pm_binding_powers` にある `LEFT_ASSOCIATIVE` と `RIGHT_ASSOCIATIVE` の定義を見比べてみてください。")],
     answer: [
       diff("ruby/prism/prism.c", `
 @@ -12795,7 +12795,7 @@
@@ -637,7 +637,7 @@ end`),
     slug: "var-or-call",
     title: "変数か、メソッド呼び出しか",
     body: [
-      p("1. `main.rb` に次を書いて実行する。同じ `foo` が、どの書き方のときに変数として読まれるかを見てみる。"),
+      p("1. `main.rb` に次のコードを書いて実行します。同じ `foo` が、どのような書き方のときにローカル変数として解釈されるかを確認します。"),
       rb(`
 def kind(code) = puts "#{code.ljust(22)} #{Ruby::Prism.parse(code).value.statements.body.last.type}"
 kind "foo"
@@ -647,10 +647,10 @@ kind "foo = 1; foo"
 kind "foo = 1 if false; foo"
 foo = 1 if false
 p foo`),
-      p("2. `main.rb` に次を書いて実行する。代入していないブロックの中の `it` がどう読まれるかを見てみる。"),
+      p("2. `main.rb` に次のコードを書いて実行します。ローカル変数として代入していない `it` が、ブロックの中でどう解釈されるかを確認します。"),
       rb(`p Ruby::Prism.parse("[1].map { it }").value.statements.body[0].block.body.body[0].type`),
-      p("3. 識別子を変数として読むかは `parse_variable` が決めている。その中で、名前が `it` かを {{prism.c:16772|pm_token_is_it(parser->previous.start, parser->previous.end)) {}} の行で確かめている。この行を `} else if (0) {` に変えて `make` する。"),
-      p("以下を実行し、`it` がどう読まれるようになったかを確認する。"),
+      p("3. 識別子をローカル変数として扱うかは `parse_variable` が判定しています。その中で、名前が `it` かどうかを {{prism.c:16772|pm_token_is_it(parser->previous.start, parser->previous.end)) {}} で調べています。この行を `} else if (0) {` に書き換えて `make` します。"),
+      p("続けて次のコードを実行し、`it` の解釈がどう変わったか確認します。"),
       rb(`
 p [1, 2].map { |x| x * 2 }
 p [1, 2].map { it * 2 }`),
@@ -661,13 +661,13 @@ p [1, 2].map { it * 2 }`),
       { title: "第 12 章「構文木の構築」（Ruby ソースコード完全解説）", url: "https://i.loveruby.net/ja/rhg/book/syntree.html" },
     ],
     task: [
-      p("ブロックの中の `that` を、`it` と同じ意味にする。"),
+      p("ブロックの中で `that` を `it` と同じ暗黙のパラメータとして使えるようにしてください。"),
       rb(`
 p [1, 2].map { that * 2 } #=> [2, 4]
 that = 5
 p that                    #=> 5`),
     ],
-    hints: [note("3 で変えた行が、名前が `it` かどうかをどの関数で確かめているかを見てください。")],
+    hints: [note("手順 3 で書き換えた行が、名前が `it` かどうかをどの関数で判定しているか確認してみてください。")],
     answer: [
       diff("ruby/prism/prism.c", `
 @@ -5466,7 +5466,8 @@
@@ -700,18 +700,18 @@ end`),
     slug: "constant-fold",
     title: "定数畳み込み",
     body: [
-      p("このまとまりの問い：同じ書き方が、なぜ違う命令になるのか。"),
-      p("1. `main.rb` に次を書いて実行する。`1 + 2` がコンパイル時に計算されているかを見てみる。"),
+      p("ここからのテーマ：同じようなコードが、なぜ異なる命令列にコンパイルされるのか。"),
+      p("1. `main.rb` に次のコードを書いて実行します。`1 + 2` がコンパイル時に計算されているかどうかを確認します。"),
       rb(`
 puts RubyVM::InstructionSequence.compile("1 + 2").disasm
 puts RubyVM::InstructionSequence.compile('"a".freeze').disasm`),
-      p("2. `main.rb` に次を書いて実行する。`1 + 2` はどうなるか。"),
+      p("2. `main.rb` に次のコードを書いて実行し、`1 + 2` の結果がどうなるか確認します。"),
       rb(`
 class Integer
   def +(other) = 42
 end
 p 1 + 2`),
-      note("`Integer#+` は実行中に再定義できます。コンパイラが `1 + 2` を先に計算してよいかを考えてみてください。"),
+      note("`Integer#+` は実行時に再定義できます。そのため、コンパイラが `1 + 2` を事前に計算してよいのか考えてみてください。"),
     ],
     refs: [
       { title: "Prism（Kevin Newton）", url: "https://kddnewton.com/2024/01/23/prism.html" },
@@ -720,18 +720,18 @@ p 1 + 2`),
       { title: "YARV Maniacs 【第 9 回】 特化命令（るびま）", url: "https://magazine.rubyist.net/articles/0017/0017-YarvManiacs.html" },
     ],
     task: [
-      p("整数リテラルどうしの `+` を、コンパイル時に計算して `putobject` 1 つにする。"),
+      p("整数リテラルどうしの `+` をコンパイル時に計算し、`putobject` 命令 1 つで出力するようにしてください。"),
       rb(`
 puts RubyVM::InstructionSequence.compile("1 + 2").disasm
 # 0000 putobject                              3
 # 0002 leave
 x = 1
 p x + 2 #=> 3（opt_plus のまま）`),
-      p("できたら、2 のコードをもう一度実行する。結果は変わるか。"),
+      p("実装できたら、手順 2 のコードをもう一度実行して結果が変わるか確認してみてください。"),
     ],
     hints: [
-      note("1 の `opt_str_freeze` を出しているのは、`pm_compile_call_node` の `switch (method_id)` です。"),
-      note("整数の足し算は `rb_int_plus(a, b)` でできます。"),
+      note("手順 1 の `opt_str_freeze` を生成しているのは、`pm_compile_call_node` の `switch (method_id)` です。"),
+      note("Ruby の整数どうしの加算は `rb_int_plus(a, b)` で行えます。"),
     ],
     answer: [
       diff("ruby/prism_compile.c", `
@@ -765,12 +765,12 @@ RSpec.describe "整数リテラルどうしの +" do
     expect(eval("1 + 2")).to eq(3)
   end
 
-  it "Fixnum に収まらない値でも畳む" do
+  it "Fixnum に収まらない値でも畳み込む" do
     expect(insns("#{2**64} + 1")).to eq([:putobject, :leave])
     expect(eval("#{2**64} + 1")).to eq(2**64 + 1)
   end
 
-  it "変数を含む式は畳まない" do
+  it "変数を含む式は畳み込まない" do
     expect(insns("x = 1; x + 2")).to include(:opt_plus)
   end
 end`),
@@ -779,12 +779,12 @@ end`),
     slug: "branch-nil",
     title: "条件分岐のコンパイル",
     body: [
-      p("1. `main.rb` に次を書いて実行する。条件の書き方によって、分岐の前の命令がどう変わるかを見てみる。"),
+      p("1. `main.rb` に次のコードを書いて実行します。条件式の書き方によって、分岐前の命令列がどう変わるかを確認します。"),
       rb(`
 puts RubyVM::InstructionSequence.compile("x = 1; x ? :true : :false").disasm
 puts RubyVM::InstructionSequence.compile("x = 1; !x ? :true : :false").disasm
 puts RubyVM::InstructionSequence.compile("x = 1; x.nil? ? :nil : :not_nil").disasm`),
-      p("2. 条件分岐の命令は `pm_compile_branch_condition` が出していて、最後の {{prism_compile.c:1114|PUSH_INSNL(ret, location, branchunless, else_label);}} の行が `branchunless` を出している。同じ関数の `switch` で、`&&` や `||` の条件をどう分岐に直しているかを読む。"),
+      p("2. 条件分岐の命令は `pm_compile_branch_condition` が生成しており、末尾の {{prism_compile.c:1114|PUSH_INSNL(ret, location, branchunless, else_label);}} で `branchunless` を出力しています。同じ関数の `switch` 文を読み、`&&` や `||` がどのように分岐命令へ変換されているか確認します。"),
     ],
     refs: [
       { title: "Advent of YARV: Part 14 - Branching（Kevin Newton）", url: "https://kddnewton.com/2022/12/14/advent-of-yarv-part-14.html" },
@@ -792,7 +792,7 @@ puts RubyVM::InstructionSequence.compile("x = 1; x.nil? ? :nil : :not_nil").disa
       { title: "YARV Maniacs 【第 9 回】 特化命令（るびま）", url: "https://magazine.rubyist.net/articles/0017/0017-YarvManiacs.html" },
     ],
     task: [
-      p("条件が `x.nil?` のときは、`opt_nil_p` を使わずに `branchnil` 命令で分岐する。"),
+      p("条件式が `x.nil?` のときは、`opt_nil_p` を使わずに `branchnil` 命令で分岐するようにしてください。"),
       rb(`
 puts RubyVM::InstructionSequence.compile("x = nil; x.nil? ? :nil : :not_nil").disasm
 # 0003 getlocal_WC_0    x@0
@@ -802,8 +802,8 @@ x = nil
 p(x.nil? ? :nil : :not_nil) #=> :nil`),
     ],
     hints: [
-      note("`pm_compile_branch_condition` に `PM_CALL_NODE` の場合を足します。`branchnil` は、積まれた値が `nil` なら飛びます。"),
-      note("メソッド名は `scope_node->constants[pm_constant_id_index(call->name)]` で ID になります。`nil?` は `idNilP` です。"),
+      note("`pm_compile_branch_condition` に `PM_CALL_NODE` 用の処理を追加します。`branchnil` はスタックトップの値が `nil` のときにジャンプする命令です。"),
+      note("メソッド名は `scope_node->constants[pm_constant_id_index(call->name)]` で ID に変換できます。`nil?` に対応する ID は `idNilP` です。"),
     ],
     answer: [
       diff("ruby/prism_compile.c", `
@@ -849,10 +849,10 @@ end`),
     slug: "stack-depth",
     title: "VM のスタック",
     body: [
-      p("このまとまりの問い：値や変数は、実行中どこにあるのか。"),
-      p("1. `main.rb` に次を書いて実行する。命令を 1 つずつ追い、スタックに積まれている値を書き出してみる。`newarray 3` の直前には、いくつ積まれているか。"),
+      p("ここからのテーマ：値や変数は、実行中にどこへ置かれているのか。"),
+      p("1. `main.rb` に次のコードを書いて実行します。命令を 1 つずつ追いながら、スタックに積まれている値を書き出してみてください。`newarray 3` の直前には、値がいくつ積まれているでしょうか。"),
       rb(`puts RubyVM::InstructionSequence.compile("a = 1; b = 2; p [a, b, a + b]").disasm`),
-      note("`putself` は `p` を呼ぶ相手（`self`）を積みます。`setlocal` で値はスタックから下ろされ、ローカル変数の場所に入ります。"),
+      note("`putself` は `p` のレシーバ（`self`）をスタックに積みます。`setlocal` はスタックから値を取り出し、ローカル変数領域に格納します。"),
     ],
     refs: [
       { title: "Advent of YARV: Part 1 - Pushing onto the stack（Kevin Newton）", url: "https://kddnewton.com/2022/12/01/advent-of-yarv-part-1.html" },
@@ -861,7 +861,7 @@ end`),
       { title: "Ruby VM Stack and Frame Layout（Ruby 公式ドキュメント）", url: "https://docs.ruby-lang.org/en/master/contributing/vm_stack_and_frames_md.html" },
     ],
     task: [
-      p("呼び出し元のフレームで、スタックに積まれている値の数を返す `RubyVM.stack_depth` を作る（ローカル変数は数えない）。"),
+      p("呼び出し元のフレームでスタックに積まれている値の個数を返す `RubyVM.stack_depth` を実装してください（ローカル変数は数えません）。"),
       rb(`
 x = [1, 2, RubyVM.stack_depth]
 p x    #=> [1, 2, 2]
@@ -871,8 +871,8 @@ def f(a, b) = RubyVM.stack_depth
 p f(1, 2) #=> 0`),
     ],
     hints: [
-      note("C の関数の中では、`GET_EC()->cfp` がその関数のフレームで、`RUBY_VM_PREVIOUS_CONTROL_FRAME` で呼び出し元のフレームになります。"),
-      note("フレームの `sp` がスタックの先頭です。ローカル変数の後ろ（スタックの底）は `vm_base_ptr(cfp)` で取れます。"),
+      note("C 関数の中では、`GET_EC()->cfp` がその関数自身のフレームを指します。`RUBY_VM_PREVIOUS_CONTROL_FRAME` を使うと、呼び出し元のフレームを取得できます。"),
+      note("フレームの `sp` がスタックの先頭を指します。ローカル変数領域の直後（スタックの底）は `vm_base_ptr(cfp)` で取得できます。"),
     ],
     answer: [
       diff("ruby/vm.c", `
@@ -925,11 +925,11 @@ end`),
     slug: "putobject",
     title: "putobject 命令",
     body: [
-      p("1. `main.rb` に次を書いて実行する。`5` と `1` を積む命令を見てみる。"),
+      p("1. `main.rb` に次のコードを書いて実行します。`5` と `1` をそれぞれどの命令でスタックに積んでいるか確認します。"),
       rb(`
 puts RubyVM::InstructionSequence.compile("p 5").disasm
 puts RubyVM::InstructionSequence.compile("p 1").disasm`),
-      p("2. `putobject` が積む値は {{vm.inc:869|VALUE val = (VALUE)GET_OPERAND(1);}} の行で取り出している。この行の次に下の行を足して `make` し、以下を実行する。どれが 500 になるかを確認する。"),
+      p("2. `putobject` 命令が積む値は {{vm.inc:869|VALUE val = (VALUE)GET_OPERAND(1);}} で取り出しています。この行の直後に次の 1 行を追加して `make` し、下のコードを実行してどれが 500 になるか確認します。"),
       c(`if (val == INT2FIX(5)) val = INT2FIX(500);`),
       rb(`
 p 5
@@ -938,11 +938,11 @@ p x
 p 2 + 3
 p [5, 5]
 p 1`),
-      p("3. `main.rb` に次を書いて実行する。2 で 500 にならなかったものは、どの命令で積まれているか。"),
+      p("3. `main.rb` に次のコードを書いて実行します。手順 2 で 500 にならなかった値が、どの命令で積まれているか確認します。"),
       rb(`
 puts RubyVM::InstructionSequence.compile("p 2 + 3").disasm
 puts RubyVM::InstructionSequence.compile("p [5, 5]").disasm`),
-      note("`build/vm.inc` は、命令の定義（`insns.def`）から Ruby のビルド時に生成されたファイルです。命令の中身は書き換えられますが、命令を足すことはできません。"),
+      note("`build/vm.inc` は、命令定義ファイル（`insns.def`）から Ruby のビルド時に生成されたファイルです。既存の命令の中身は書き換えられますが、新しい命令は追加できません。"),
     ],
     refs: [
       { title: "Advent of YARV: Part 1 - Pushing onto the stack（Kevin Newton）", url: "https://kddnewton.com/2022/12/01/advent-of-yarv-part-1.html" },
@@ -950,14 +950,14 @@ puts RubyVM::InstructionSequence.compile("p [5, 5]").disasm`),
       { title: "YARV’s Internal Stack and Your Ruby Stack（Pat Shaughnessy）", url: "https://patshaughnessy.net/2025/11/10/yarvs-internal-stack-and-your-ruby-stack" },
     ],
     task: [
-      p("ブロックの中で `putobject` が積んだ値を、順に配列で返す `RubyVM.putobjects` を作る。"),
+      p("ブロックの実行中に `putobject` が積んだ値を、順に配列で返す `RubyVM.putobjects` を実装してください。"),
       rb(`
 p RubyVM.putobjects { x = 5; y = :a } #=> [5, :a]
 p RubyVM.putobjects { x = 0; y = 1 }  #=> [0, 1]`),
     ],
     hints: [
-      note("値を入れる配列は `vm.c` の静的変数にします。`vm.inc` は `vm_exec.c` を通して `vm.c` に `#include` されているので、`#include \"vm_exec.c\"` より前で宣言すれば `vm.inc` から使えます。GC に回収されないよう、`Init_VM` で `rb_gc_register_address` に渡してください。"),
-      note("`p 0` も disasm してみてください。"),
+      note("値を記録する配列は `vm.c` の静的変数に保持します。`vm.inc` は `vm_exec.c` 経由で `vm.c` に `#include` されているため、`#include \"vm_exec.c\"` より前で宣言すれば `vm.inc` からも参照できます。GC に回収されないよう、`Init_VM` で `rb_gc_register_address` に登録してください。"),
+      note("`p 0` も逆アセンブル（`disasm`）してみてください。"),
     ],
     answer: [
       diff("build/vm.inc", `
@@ -1038,12 +1038,12 @@ end`),
     slug: "outer-locals",
     title: "getlocal 命令",
     body: [
-      p("1. `main.rb` に次を書いて実行する。同じ `x` を読む命令が、ブロックの深さでどう変わるかを見てみる。"),
+      p("1. `main.rb` に次のコードを書いて実行します。同じ変数 `x` を読む命令が、ブロックのネストの深さによってどう変わるか確認します。"),
       rb(`
 puts RubyVM::InstructionSequence.compile("x = 1; p x").disasm
 puts RubyVM::InstructionSequence.compile("x = 1; [1].each { p x }").disasm
 puts RubyVM::InstructionSequence.compile("x = 1; [1].each { [2].each { p x } }").disasm`),
-      p("2. {{vm.inc:4901|val = *(vm_get_ep(GET_EP(), level) - idx);}} の行は、1 つ外のスコープの変数を読む `getlocal_WC_1` の中身。この行の次に下の行を足して `make` し、以下を実行する。どれが 100 になるかを確認する。"),
+      p("2. {{vm.inc:4901|val = *(vm_get_ep(GET_EP(), level) - idx);}} は、1 つ外側のスコープにある変数を読む `getlocal_WC_1` 命令の処理です。この行の直後に次の 1 行を追加して `make` し、下のコードを実行してどれが 100 になるか確認します。"),
       c(`if (val == INT2FIX(1)) val = INT2FIX(100);`),
       rb(`
 x = 1
@@ -1059,7 +1059,7 @@ p x
       { title: "Ruby VM Stack and Frame Layout（Ruby 公式ドキュメント）", url: "https://docs.ruby-lang.org/en/master/contributing/vm_stack_and_frames_md.html" },
     ],
     task: [
-      p("ブロックの中で、外側のスコープのローカル変数を読んだ回数を返す `RubyVM.outer_reads` を作る。"),
+      p("ブロックの実行中に、外側のスコープのローカル変数を読み込んだ回数を返す `RubyVM.outer_reads` を実装してください。"),
       rb(`
 x = 1
 p RubyVM.outer_reads { x + x }          #=> 2
@@ -1067,7 +1067,7 @@ p RubyVM.outer_reads { y = 1; y }       #=> 0
 p RubyVM.outer_reads { [1].each { x } } #=> 1`),
     ],
     hints: [
-      note("回数は `vm.c` の静的変数で数えます。`vm.inc` は `vm_exec.c` を通して `vm.c` に `#include` されているので、`#include \"vm_exec.c\"` より前で宣言すれば `vm.inc` から使えます。"),
+      note("回数は `vm.c` の静的変数でカウントします。`vm.inc` は `vm_exec.c` 経由で `vm.c` に `#include` されているため、`#include \"vm_exec.c\"` より前で宣言すれば `vm.inc` からも参照できます。"),
     ],
     answer: [
       diff("build/vm.inc", `
@@ -1137,12 +1137,12 @@ end`),
     slug: "frame-depth",
     title: "フレーム",
     body: [
-      p("1. `main.rb` に次を書いて実行する。メソッドやブロックを呼ぶとフレームがどう積まれるかを見てみる。"),
+      p("1. `main.rb` に次のコードを書いて実行します。メソッドやブロックを呼び出したとき、コールフレームがどのように積まれるか確認します。"),
       rb(`
 def f(n) = n == 0 ? caller(0).size : f(n - 1)
 p f(0), f(3)
 puts [1].map { caller(0) }`),
-      p("2. `main.rb` に次を書いて実行する。引数 `n` が命令列のどこにあるかを見てみる。"),
+      p("2. `main.rb` に次のコードを書いて実行し、引数 `n` が命令列のどこに配置されているか確認します。"),
       rb(`puts RubyVM::InstructionSequence.compile("def f(n) = n").disasm`),
     ],
     refs: [
@@ -1151,14 +1151,14 @@ puts [1].map { caller(0) }`),
       { title: "Ruby VM Stack and Frame Layout（Ruby 公式ドキュメント）", url: "https://docs.ruby-lang.org/en/master/contributing/vm_stack_and_frames_md.html" },
     ],
     task: [
-      p("呼び出し元のフレームより古いフレームの数を返す `RubyVM.frame_depth` を作る。"),
+      p("呼び出し元のフレームを含め、そこから最も古いフレームまでの深さ（フレーム数）を返す `RubyVM.frame_depth` を実装してください。"),
       rb(`
 def f(n) = n == 0 ? RubyVM.frame_depth : f(n - 1)
 p f(3) - f(0)                           #=> 3
 base = RubyVM.frame_depth
 p [1].map { RubyVM.frame_depth - base } #=> [2]`),
     ],
-    hints: [note("フレームは配列のように並んでいて、`RUBY_VM_PREVIOUS_CONTROL_FRAME(cfp)` は `cfp + 1` です。いちばん古いフレームの次は `RUBY_VM_END_CONTROL_FRAME(ec)` です。")],
+    hints: [note("フレームは配列のように連続して並んでおり、`RUBY_VM_PREVIOUS_CONTROL_FRAME(cfp)` は `cfp + 1` を返します。最も古いフレームの 1 つ後ろは `RUBY_VM_END_CONTROL_FRAME(ec)` で取得できます。")],
     answer: [
       diff("ruby/vm.c", `
 @@ -710,6 +710,13 @@
@@ -1193,7 +1193,7 @@ RSpec.describe RubyVM do
       expect(f(3) - f(0)).to eq(3)
     end
 
-    it "ブロックの中では、map と ブロックの 2 つ増える" do
+    it "ブロックの中では、map とブロックの 2 つ増える" do
       base = RubyVM.frame_depth
       expect([1].map { RubyVM.frame_depth - base }).to eq([2])
     end
@@ -1208,11 +1208,11 @@ end`),
     slug: "branch",
     title: "branchif・branchunless 命令",
     body: [
-      p("1. `main.rb` に次を書いて実行する。`? :` と `||` がどの命令で分岐するかを見てみる。"),
+      p("1. `main.rb` に次のコードを書いて実行します。三項演算子 `? :` と `||` がそれぞれどの命令で分岐するかを確認します。"),
       rb(`
 puts RubyVM::InstructionSequence.compile("x = 0; x ? :true : :false").disasm
 puts RubyVM::InstructionSequence.compile("x = 0; x || :or").disasm`),
-      p("2. 真偽は `RTEST`（`nil` と `false` だけが偽）で判定していて、{{vm.inc:3355|if (!RTEST(val)) {}} の行は `branchunless` の中身。この行を下に変えて `make` し、以下を実行する。どれの結果が変わるかを確認する。"),
+      p("2. Ruby の真偽判定は `RTEST`（`nil` と `false` のみが偽）で行われます。{{vm.inc:3355|if (!RTEST(val)) {}} が `branchunless` 命令の判定部分です。この行を次のように書き換えて `make` し、下のコードを実行してどの結果が変わるか確認します。"),
       c(`if (!RTEST(val) || val == INT2FIX(0)) {`),
       rb(`
 x = 0
@@ -1220,7 +1220,7 @@ p(x ? :true : :false)
 p(x && :and)
 p(x || :or)
 p(0 ? :true : :false)`),
-      p("3. `main.rb` に次を書いて実行する。2 で `0 ? :true : :false` が変わらなかったのはなぜか。"),
+      p("3. `main.rb` に次のコードを書いて実行します。手順 2 で `0 ? :true : :false` の結果が変わらなかった理由を確認します。"),
       rb(`puts RubyVM::InstructionSequence.compile("0 ? :true : :false").disasm`),
     ],
     refs: [
@@ -1228,7 +1228,7 @@ p(0 ? :true : :false)`),
       { title: "Advent of YARV: Part 2 - Manipulating the stack（Kevin Newton）", url: "https://kddnewton.com/2022/12/02/advent-of-yarv-part-2.html" },
     ],
     task: [
-      p("`RubyVM.falsy_zero = true` の間だけ、0 を偽として扱う。"),
+      p("`RubyVM.falsy_zero = true` が設定されている間だけ、整数の `0` を偽として扱うようにしてください。"),
       rb(`
 x = 0
 RubyVM.falsy_zero = true
@@ -1238,7 +1238,7 @@ RubyVM.falsy_zero = false
 p(x ? :true : :false) #=> :true`),
     ],
     hints: [
-      note("切り替えの値は `vm.c` の静的変数にします。`#include \"vm_exec.c\"` より前で宣言すれば `vm.inc` から使えます。"),
+      note("フラグは `vm.c` の静的変数として保持します。`#include \"vm_exec.c\"` より前で宣言すれば `vm.inc` からも参照できます。"),
     ],
     answer: [
       diff("build/vm.inc", `
@@ -1321,16 +1321,16 @@ end`),
     slug: "opt-plus",
     title: "opt_plus 命令",
     body: [
-      p("このまとまりの問い：`+` や `foo.bar` は、どの経路で C の関数に届くのか。"),
-      p("1. `main.rb` に次を書いて実行する。`+` と書いたときと `send` を使ったときの、命令の違いを見てみる。"),
+      p("ここからのテーマ：`+` や `foo.bar` は、どのような経路で C 関数にたどり着くのか。"),
+      p("1. `main.rb` に次のコードを書いて実行します。`+` をそのまま書いたときと `send` で呼んだときの命令列の違いを確認します。"),
       rb(`
 puts RubyVM::InstructionSequence.compile("x = 1; y = 2; p x + y").disasm
 puts RubyVM::InstructionSequence.compile("x = 1; y = 2; p x.send(:+, y)").disasm`),
-      p("2. `opt_plus` の近道（`vm_opt_plus`）と、C の関数を呼ぶところの両方に印を付ける。{{vm_insnhelper.c:7064|return rb_fix_plus_fix(recv, obj);}} の前に下の 1 行目を、{{vm_insnhelper.c:3936|val = (*cfunc->invoker)(recv, argc, argv, cfunc->func);}} の前に下の 2 行目を足す。"),
+      p("2. `opt_plus` の高速パス（`vm_opt_plus`）と、通常の C 関数呼び出しの両方にデバッグ出力を入れます。{{vm_insnhelper.c:7064|return rb_fix_plus_fix(recv, obj);}} の直前に下の 1 行目を、{{vm_insnhelper.c:3936|val = (*cfunc->invoker)(recv, argc, argv, cfunc->func);}} の直前に 2 行目を追加します。"),
       c(`
 fprintf(stderr, "fast path\\n");
 if (me->def->original_id == idPLUS) fprintf(stderr, "cfunc +\\n");`),
-      p("3. `make` し、以下を実行する。それぞれ、どちらの印が出るかを確認する。"),
+      p("3. `make` し、次のコードを実行します。各処理でどちらのログが出力されるか確認します。"),
       rb(`
 x = 1
 y = 2
@@ -1339,7 +1339,7 @@ p x.send(:+, y)
 p 1.5 + 2
 Integer.prepend(Module.new { def +(other) = super })
 p x + y`),
-      note("`1.5 + 2` も `opt_plus` の命令です。近道を通れないときに何が呼ばれるかに注目してください。"),
+      note("`1.5 + 2` も `opt_plus` 命令で実行されます。整数の高速パスを通れないときにどの経路が呼ばれるかに注目してください。"),
     ],
     refs: [
       { title: "Advent of YARV: Part 0 - Introduction（Kevin Newton）", url: "https://kddnewton.com/2022/11/30/advent-of-yarv-part-0.html" },
@@ -1347,7 +1347,7 @@ p x + y`),
       { title: "YARV Maniacs 【第 9 回】 特化命令（るびま）", url: "https://magazine.rubyist.net/articles/0017/0017-YarvManiacs.html" },
     ],
     task: [
-      p("2 の `fast path` の行を通った回数を返す `RubyVM.opt_plus_count` を作る。"),
+      p("手順 2 の `fast path`（整数どうしの高速パス）を通った回数を返す `RubyVM.opt_plus_count` を実装してください。"),
       rb(`
 a = 1
 b = 2
@@ -1357,7 +1357,7 @@ p RubyVM.opt_plus_count - before #=> 1
 a.send(:+, b)
 p RubyVM.opt_plus_count - before #=> 1`),
     ],
-    hints: [note("回数は `vm_insnhelper.c` の静的変数で数えます。`vm_insnhelper.c` は `vm.c` に `#include` されているので、`vm.c` の `Init_VM` から、その変数を読む関数を登録できます。`rb_cRubyVM` を作った行より後に書いてください。")],
+    hints: [note("回数は `vm_insnhelper.c` の静的変数でカウントします。`vm_insnhelper.c` は `vm.c` に `#include` されているため、`vm.c` の `Init_VM` からその変数を返す関数を登録できます。`rb_cRubyVM` を定義した行より後に追加してください。")],
     answer: [
       diff("ruby/vm_insnhelper.c", `
 @@ -7056,11 +7056,20 @@
@@ -1434,11 +1434,11 @@ end`),
     slug: "cfunc-call",
     title: "C の関数の呼び出し",
     body: [
-      p("1. `main.rb` に次を書いて実行する。`size` と `at` の呼び出しの命令の違いを見てみる。"),
+      p("1. `main.rb` に次のコードを書いて実行します。`size` と `at` の呼び出しが、それぞれどの命令になるか確認します。"),
       rb(`
 puts RubyVM::InstructionSequence.compile("[1].size").disasm
 puts RubyVM::InstructionSequence.compile("[1].at(0)").disasm`),
-      p("2. 前の章と同じ場所（{{vm_insnhelper.c:3936|val = (*cfunc->invoker)(recv, argc, argv, cfunc->func);}} の前）に、今度はどのメソッドでも名前を出す下の行を足す。`make` し、以下を実行する。どれで出力されるかを確認する。"),
+      p("2. 前の章と同じ箇所（{{vm_insnhelper.c:3936|val = (*cfunc->invoker)(recv, argc, argv, cfunc->func);}} の直前）に、呼ばれたメソッド名をすべて出力する次の 1 行を追加して `make` します。下のコードを実行し、どのメソッドが出力されるか確認します。"),
       c(`fprintf(stderr, "cfunc %s\\n", rb_id2name(me->def->original_id));`),
       rb(`
 p 1 + 2
@@ -1446,9 +1446,9 @@ p 1 + 2
 [1, 2].first
 [1].size
 "a".upcase`),
-      p("3. `main.rb` に次を書いて実行する。2 で `first` が出なかったのはなぜか。"),
+      p("3. `main.rb` に次のコードを書いて実行し、手順 2 で `first` が出力されなかった理由を確認します。"),
       rb(`p Array.instance_method(:first).source_location`),
-      p("4. {{vm_insnhelper.c:2313|vm_search_method_slowpath0(VALUE cd_owner, struct rb_call_data *cd, VALUE klass)}} は、呼び出しの場所ごとのキャッシュが外れたときに呼ばれる。この関数の先頭に下の行を足して `make` し、以下を実行する。`miss at` は何回出るか。"),
+      p("4. {{vm_insnhelper.c:2313|vm_search_method_slowpath0(VALUE cd_owner, struct rb_call_data *cd, VALUE klass)}} は、呼び出し箇所ごとのメソッドキャッシュがミスしたときに呼ばれます。この関数の先頭に次の 1 行を追加して `make` し、下のコードを実行します。`miss at` が何回出力されるか確認します。"),
       c(`fprintf(stderr, "miss %s\\n", rb_id2name(vm_ci_mid(cd->ci)));`),
       rb(`3.times { [1, 2].at(0) }`),
     ],
@@ -1459,13 +1459,13 @@ p 1 + 2
       { title: "第 15 章「メソッド」（Ruby ソースコード完全解説）", url: "https://i.loveruby.net/ja/rhg/book/method.html" },
     ],
     task: [
-      p("ブロックの中で、2 の行を通って呼ばれた C の関数のメソッド名を、順に配列で返す `RubyVM.cfunc_calls` を作る。"),
+      p("ブロックの実行中に、手順 2 の箇所を通って呼ばれた C 実装のメソッド名を、呼ばれた順に配列で返す `RubyVM.cfunc_calls` を実装してください。"),
       rb(`
 p RubyVM.cfunc_calls { [1, 2].at(0); "a".upcase } #=> [:at, :upcase]
 p RubyVM.cfunc_calls { [1].size }                 #=> []`),
     ],
     hints: [
-      note("値を入れる配列は `vm.c` の静的変数にします。`vm_insnhelper.c` は `vm.c` に `#include` されているので、`#include \"vm_insnhelper.c\"` より前で宣言すれば使えます。GC に回収されないよう、`Init_VM` で `rb_gc_register_address` に渡してください。"),
+      note("メソッド名を記録する配列は `vm.c` の静的変数に保持します。`vm_insnhelper.c` は `vm.c` に `#include` されているため、`#include \"vm_insnhelper.c\"` より前で宣言すれば参照できます。GC に回収されないよう、`Init_VM` で `rb_gc_register_address` に登録してください。"),
     ],
     answer: [
       diff("ruby/vm_insnhelper.c", `
@@ -1534,7 +1534,7 @@ end`),
     slug: "module-mixins",
     title: "メソッド探索",
     body: [
-      p("1. `main.rb` に次を書いて実行する。include と prepend したモジュールが `ancestors` のどこに入るかを見てみる。"),
+      p("1. `main.rb` に次のコードを書いて実行します。`include` や `prepend` したモジュールが `ancestors` のどの位置に入るかを確認します。"),
       rb(`
 module A; end
 module B; end
@@ -1545,7 +1545,7 @@ class C
 end
 
 p C.ancestors`),
-      p("2. メソッドの探索は `search_method0` で、クラスを 1 つずつ親（`RCLASS_SUPER`）へたどりながらメソッドの表を引いている。{{vm_method.c:1926|RB_DEBUG_COUNTER_INC(mc_search_super);}} の次に下の行を足して `make` し、以下を実行する。"),
+      p("2. メソッド探索は `search_method0` で行われ、スーパークラス（`RCLASS_SUPER`）を 1 つずつたどりながらメソッドテーブルを引いています。{{vm_method.c:1926|RB_DEBUG_COUNTER_INC(mc_search_super);}} の直後に次の 1 行を追加して `make` し、下のコードを実行します。"),
       c(`if (id == rb_intern("hello")) fprintf(stderr, "search %s\\n", rb_class2name(BUILTIN_TYPE(klass) == T_ICLASS ? RBASIC_CLASS(klass) : klass));`),
       rb(`
 module A; end
@@ -1566,11 +1566,11 @@ p o.hello
 warn "-- 2 回目"
 p o.hello`),
       list(
-        "1 回目は、どの順でたどったか。`C` が 2 回出るのはなぜか",
-        "2 回目に探さないのはなぜか（前の章の手順 4 で見たキャッシュ）",
+        "1 回目の呼び出しではどの順に探索されたか、また `C` が 2 回出力されるのはなぜかを確認します",
+        "2 回目の呼び出しで探索が行われないのはなぜか考えてみます（前の章の手順 4 で見たキャッシュ）",
       ),
-      note("include したモジュールは、そのモジュールを指す `T_ICLASS` という内部のクラスとして親の列に挟まります。prepend すると、`C` のメソッドの表は `C` の後ろに作られる origin（これも `T_ICLASS`）に移ります。"),
-      p("3. 2 の行を消し、{{class.c:2167|if (p != RCLASS_ORIGIN(p)) continue;}} の行を消して `make` し、1 と同じコードを実行する。"),
+      note("`include` したモジュールは、そのモジュールを指す `T_ICLASS` という内部クラスとして継承チェーンに挿入されます。`prepend` すると、`C` 本来のメソッドテーブルは `C` の後ろに作られる origin（こちらも `T_ICLASS`）へ移ります。"),
+      p("3. 手順 2 で追加した行を元に戻し、{{class.c:2167|if (p != RCLASS_ORIGIN(p)) continue;}} の行を削除して `make` します。手順 1 と同じコードを実行し、`ancestors` の結果がどう変わるか確認します。"),
     ],
     refs: [
       { title: "Better Know A Ruby Thing: Method Lookup（Noel Rappin）", url: "https://buttondown.com/noelrap/archive/better-know-a-ruby-thing-method-lookup" },
@@ -1578,7 +1578,7 @@ p o.hello`),
       { title: "第 4 章「クラス」（Ruby ソースコード完全解説）", url: "https://i.loveruby.net/ja/rhg/book/class.html" },
     ],
     task: [
-      p("`ancestors` のうちモジュールだけを、同じ順に返す `Module#mixins` を作る。"),
+      p("`ancestors` に含まれる要素のうち、モジュールだけを同じ順序で返す `Module#mixins` を実装してください。"),
       rb(`
 module A; end
 module B; end
@@ -1591,7 +1591,7 @@ end
 p C.ancestors #=> [B, C, A, Object, Kernel, BasicObject]
 p C.mixins    #=> [B, A, Kernel]`),
     ],
-    hints: [note("`ancestors` は `object.c` の `InitVM_Object` で登録されています。関数は `class.c` に書き、`object.c` で同じように登録してください。`object.c` には、`InitVM_Object` より前に関数の宣言が要ります。")],
+    hints: [note("`ancestors` は `object.c` の `InitVM_Object` で登録されています。関数本体は `class.c` に定義し、`object.c` で同じように登録してください。`object.c` 側では `InitVM_Object` より前に関数のプロトタイプ宣言が必要です。")],
     answer: [
       diff("ruby/class.c", `
 @@ -2154,6 +2154,20 @@
@@ -1658,7 +1658,7 @@ end`),
     slug: "method-missing",
     title: "メソッドが見つからないとき",
     body: [
-      p("1. `main.rb` に次を書いて実行する。private のメソッドを外から呼んだ `foo.baz` がどうなるかを見てみる。"),
+      p("1. `main.rb` に次のコードを書いて実行します。private メソッドを外から呼び出した `foo.baz` がどう振る舞うか確認します。"),
       rb(`
 class Foo
   def bar = :bar
@@ -1670,7 +1670,7 @@ foo = Foo.new
 p foo.bar
 p foo.unknown
 p foo.baz`),
-      p("2. VM が `method_missing` を呼ぶところへ印を付ける。{{vm_insnhelper.c:4599|RB_DEBUG_COUNTER_INC(ccf_method_missing);}} の次に下の行を足して `make` し、以下を実行する。どの呼び出しで、どの印が出るかを確認する。"),
+      p("2. VM が `method_missing` を呼び出す箇所にデバッグ出力を入れます。{{vm_insnhelper.c:4599|RB_DEBUG_COUNTER_INC(ccf_method_missing);}} の直後に次の 1 行を追加して `make` し、下のコードを実行します。どの呼び出しでどのログが出るか確認します。"),
       c(`fprintf(stderr, "method_missing %s%s\\n", rb_id2name(vm_ci_mid(orig_ci)), reason & MISSING_PRIVATE ? " (private)" : "");`),
       rb(`
 class Foo
@@ -1684,7 +1684,7 @@ p foo.bar
 p foo.unknown
 p foo.baz
 begin; Object.new.qux; rescue NoMethodError => e; p e; end`),
-      note("`method_missing` を定義していないクラスでも、`BasicObject#method_missing` があります。`Object.new.qux` の印と例外の関係を考えてみてください。"),
+      note("`method_missing` を定義していないクラスでも、`BasicObject#method_missing` が継承されています。`Object.new.qux` のログ出力と例外の関係を考えてみてください。"),
     ],
     refs: [
       { title: "Advent of YARV: Part 6 - Calling methods (1)（Kevin Newton）", url: "https://kddnewton.com/2022/12/06/advent-of-yarv-part-6.html" },
@@ -1692,7 +1692,7 @@ begin; Object.new.qux; rescue NoMethodError => e; p e; end`),
       { title: "YARV Maniacs 【第 6 回】 YARV 命令セット (3) メソッドディスパッチ（るびま）", url: "https://magazine.rubyist.net/articles/0012/0012-YarvManiacs.html" },
     ],
     task: [
-      p("private のメソッドを外から呼んだときは、`method_missing` に回さず、すぐに `NoMethodError` を投げる。"),
+      p("private メソッドを外から呼び出したときは、`method_missing` を経由せず、直接 `NoMethodError` を発生させるようにしてください。"),
       rb(`
 class Foo
   def method_missing(name, *args) = [:missing, name]
@@ -1704,8 +1704,8 @@ p foo.unknown #=> [:missing, :unknown]
 p foo.baz     #=> private method 'baz' called for Foo (NoMethodError)`),
     ],
     hints: [
-      note("呼び出す相手の可視性（public・private・protected）は、`vm_call_method` で確かめています。"),
-      note("例外は `rb_raise(rb_eNoMethodError, \"private method '%s' called for %\"PRIsVALUE, …)` のように投げます。`%\"PRIsVALUE` には Ruby のオブジェクト（ここでは `rb_obj_class(calling->recv)`）を渡せます。"),
+      note("呼び出すメソッドの可視性（public・private・protected）は、`vm_call_method` で確認しています。"),
+      note("例外は `rb_raise(rb_eNoMethodError, \"private method '%s' called for %\"PRIsVALUE, …)` のように発生させます。`%\"PRIsVALUE` には Ruby のオブジェクト（ここでは `rb_obj_class(calling->recv)`）を渡せます。"),
     ],
     answer: [
       diff("ruby/vm_insnhelper.c", `
@@ -1746,9 +1746,9 @@ end`),
     slug: "ivar-cache",
     title: "インスタンス変数とキャッシュ",
     body: [
-      p("1. `main.rb` に次を書いて実行する。`getinstancevariable` 命令に付いているものを見てみる。"),
+      p("1. `main.rb` に次のコードを書いて実行します。`getinstancevariable` 命令に付いているオペランドを確認します。"),
       rb(`puts RubyVM::InstructionSequence.compile("@a = 1; @a").disasm`),
-      p("2. インスタンス変数の場所は、オブジェクトの形（shape、インスタンス変数を足した順）で決まる。{{vm_insnhelper.c:1312|else { // cache miss case}} の次に下の 1 行目を足して `make` し、以下を実行する。`miss @a` は何回出るかを確認する。"),
+      p("2. インスタンス変数の格納位置は、オブジェクトの形（Object Shape：インスタンス変数を追加した順序など）で決まります。{{vm_insnhelper.c:1312|else { // cache miss case}} の直後に次の 1 行を追加して `make` し、下のコードを実行します。`miss @a` が何回出力されるか確認します。"),
       c(`if (id == rb_intern("@a")) fprintf(stderr, "miss @a\\n");`),
       rb(`
 class R
@@ -1766,7 +1766,7 @@ s2 = R.new(false)
       { title: "Feature #18776: Object Shapes（Ruby Issue Tracking System）", url: "https://bugs.ruby-lang.org/issues/18776" },
     ],
     task: [
-      p("ブロックの中で、インスタンス変数を読むときのキャッシュが外れた回数を返す `RubyVM.ivar_misses` を作る。"),
+      p("ブロックの実行中に、インスタンス変数の読み込みでキャッシュミスが起きた回数を返す `RubyVM.ivar_misses` を実装してください。"),
       rb(`
 class R
   def initialize(first) = first ? (@a = 1; @b = 2) : (@b = 2; @a = 1)
@@ -1779,7 +1779,7 @@ s1.a
 p RubyVM.ivar_misses { 3.times { s1.a } }                 #=> 0
 p RubyVM.ivar_misses { [s1, s2, s1, s2].each { |r| r.a } } #=> 3`),
     ],
-    hints: [note("回数は `vm.c` の静的変数で数えます。`vm_insnhelper.c` から使うので、`#include \"vm_insnhelper.c\"` より前で宣言します。")],
+    hints: [note("回数は `vm.c` の静的変数でカウントします。`vm_insnhelper.c` から参照するため、`#include \"vm_insnhelper.c\"` より前で宣言してください。")],
     answer: [
       diff("ruby/vm_insnhelper.c", `
 @@ -1310,6 +1310,7 @@
@@ -1851,22 +1851,22 @@ end`),
     slug: "bmethod-proc",
     title: "proc と lambda",
     body: [
-      p("このまとまりの問い：ブロックは、なぜ外の変数や `self` を見られるのか。"),
-      p("1. `main.rb` に次を書いて実行する。proc と lambda で、足りない引数の扱いがどう違うかを見てみる。"),
+      p("ここからのテーマ：ブロックは、なぜ外側の変数や `self` を参照できるのか。"),
+      p("1. `main.rb` に次のコードを書いて実行します。proc と lambda で、足りない引数の扱いがどう違うか確認します。"),
       rb(`
 pr = proc { |a, b| [a, b] }
 l = lambda { |a, b| [a, b] }
 p pr.lambda?, l.lambda?
 p pr.call(1)
 p((l.call(1) rescue $!))`),
-      p("2. proc と lambda の違いは、Proc オブジェクトの `is_lambda` という 1 ビットだけ。`define_method` に proc を渡して、以下を実行する。proc と lambda のどちらの動きになるか。"),
+      p("2. proc と lambda の違いは、Proc オブジェクトが持つ `is_lambda` という 1 ビットのフラグだけです。`define_method` に proc を渡して次のコードを実行し、proc と lambda のどちらとして振る舞うか確認します。"),
       rb(`
 pr = proc { |a, b| [a, b] }
 class Foo; end
 Foo.define_method(:m, pr)
 p((Foo.new.m(1) rescue $!))`),
-      p("3. `define_method` は、渡された proc を {{proc.c:3211|proc->header.is_lambda = TRUE;}} の行で lambda にしている。この行を消して `make` し、2 と同じコードを実行する。結果は変わるか。"),
-      note("変わらないときは、メソッドとして呼ぶ VM の経路も見てください（課題のヒント）。"),
+      p("3. `define_method` は、渡された proc を {{proc.c:3211|proc->header.is_lambda = TRUE;}} で lambda に変換しています。この行を削除して `make` し、手順 2 と同じコードを実行して結果が変わるか確認します。"),
+      note("結果が変わらない理由は、メソッドとして呼び出すときの VM の経路にあります（詳しくは課題のヒントを参照してください）。"),
     ],
     refs: [
       { title: "Feature #16499: define_method(non_lambda) should not change the semantics of the given Proc（Ruby Issue Tracking System）", url: "https://bugs.ruby-lang.org/issues/16499" },
@@ -1874,7 +1874,7 @@ p((Foo.new.m(1) rescue $!))`),
       { title: "第 16 章「ブロック」（Ruby ソースコード完全解説）", url: "https://i.loveruby.net/ja/rhg/book/iterator.html" },
     ],
     task: [
-      p("ブロックで定義したメソッドを proc として扱い、足りない引数を `nil` で埋めるようにする。lambda を渡したときは、今まで通り引数の数を確かめる。"),
+      p("`define_method` にブロックを渡して定義したメソッドを proc として扱い、足りない引数を `nil` で埋めるようにしてください。lambda を渡した場合は、従来どおり引数の個数をチェックします。"),
       rb(`
 class Foo
   define_method(:pair) { |a, b| [a, b] }
@@ -1884,7 +1884,7 @@ end
 p Foo.new.pair(1)   #=> [1, nil]
 p Foo.new.strict(1) #=> ArgumentError`),
     ],
-    hints: [note("`vm_call_iseq_bmethod` は lambda のときだけ使うようにします。proc のときは `vm_call_noniseq_bmethod` から `vm_invoke_bmethod` に進むので、そこで proc の `is_lambda` を渡します。")],
+    hints: [note("`vm_call_iseq_bmethod` は lambda のときだけ使うようにします。proc のときは `vm_call_noniseq_bmethod` から `vm_invoke_bmethod` へ進むので、そこで proc の `is_lambda` フラグを渡します。")],
     answer: [
       diff("ruby/proc.c", `
 @@ -3156,7 +3156,7 @@
@@ -1948,14 +1948,14 @@ end`),
     slug: "block-splat",
     title: "ブロック引数の自動展開",
     body: [
-      p("1. `main.rb` に次を書いて実行する。配列を 1 つ渡したとき、ブロックの引数がどう受け取られるかを見てみる。"),
+      p("1. `main.rb` に次のコードを書いて実行します。配列を 1 つ渡したとき、ブロックパラメータがどのように値を受け取るか確認します。"),
       rb(`
 p [[1, 2]].map { |a, b| [a, b] }
 p [[1, 2]].map { |a| a }
 p [[1, 2]].map { |a, | a }
 p proc { |a, b| [a, b] }.call([1, 2])
 p((lambda { |a, b| [a, b] }.call([1, 2]) rescue $!))`),
-      p("2. 配列を 1 つだけ受けたブロックは、{{vm_insnhelper.c:5544|calling->argc = vm_callee_setup_block_arg_arg0_splat(cfp, iseq, argv, arg0);}} の行で引数を展開している。この行の前に下の行を足して `make` し、1 と同じコードを実行する。どれで出力されるかを確認する。"),
+      p("2. 配列を 1 つだけ受け取ったブロックは、{{vm_insnhelper.c:5544|calling->argc = vm_callee_setup_block_arg_arg0_splat(cfp, iseq, argv, arg0);}} で引数を自動展開しています。この行の直前に次の 1 行を追加して `make` し、手順 1 と同じコードを実行してどれで出力されるか確認します。"),
       c(`fprintf(stderr, "splat\\n");`),
     ],
     refs: [
@@ -1964,14 +1964,14 @@ p((lambda { |a, b| [a, b] }.call([1, 2]) rescue $!))`),
       { title: "第 16 章「ブロック」（Ruby ソースコード完全解説）", url: "https://i.loveruby.net/ja/rhg/book/iterator.html" },
     ],
     task: [
-      p("`RubyVM.block_autosplat = false` の間だけ、ブロックの引数を自動で展開しない。"),
+      p("`RubyVM.block_autosplat = false` が設定されている間だけ、ブロック引数の自動展開を無効にしてください。"),
       rb(`
 RubyVM.block_autosplat = false
 p [[1, 2]].map { |a, b| [a, b] } #=> [[[1, 2], nil]]
 RubyVM.block_autosplat = true
 p [[1, 2]].map { |a, b| [a, b] } #=> [[1, 2]]`),
     ],
-    hints: [note("切り替えの値は `vm.c` の静的変数にします。`vm_insnhelper.c` から使うので、`#include \"vm_insnhelper.c\"` より前で宣言します。")],
+    hints: [note("フラグは `vm.c` の静的変数として保持します。`vm_insnhelper.c` から参照するため、`#include \"vm_insnhelper.c\"` より前で宣言してください。")],
     answer: [
       diff("ruby/vm_insnhelper.c", `
 @@ -5536,7 +5536,8 @@
@@ -2038,24 +2038,24 @@ end`),
     slug: "tap-eval",
     title: "ブロックと self",
     body: [
-      p("1. `main.rb` に次を書いて実行する。`instance_exec` のブロックの中で、`self` と外の変数 `x` がどう見えるかを見てみる。"),
+      p("1. `main.rb` に次のコードを書いて実行します。`instance_exec` のブロック内で、`self` と外側の変数 `x` がどのように参照されるか確認します。"),
       rb(`
 x = 10
 o = Object.new
 p o.instance_exec { [equal?(o), x] }`),
-      p("2. ブロックは、作られた場所の環境（ローカル変数）と `self` を組にして持っている。`instance_exec` は、{{vm_eval.c:2282|new_captured.self = self;}} の行でその組の `self` だけを差し替えて呼ぶ。この行を消して `make` し、1 と同じコードを実行する。"),
+      p("2. ブロックは、定義された場所の環境（ローカル変数）と `self` をセットで保持しています。`instance_exec` は {{vm_eval.c:2282|new_captured.self = self;}} で `self` だけを差し替えて呼び出します。この行を削除して `make` し、手順 1 と同じコードを実行して結果がどう変わるか確認します。"),
     ],
     refs: [
       { title: "Understanding instance exec in ruby（BigBinary）", url: "https://www.bigbinary.com/blog/understanding-instance-exec-in-ruby" },
       { title: "第 17 章「動的評価」（Ruby ソースコード完全解説）", url: "https://i.loveruby.net/ja/rhg/book/anyeval.html" },
     ],
     task: [
-      p("ブロックの中の `self` をレシーバにして実行し、レシーバを返す `Kernel#tap_eval` を作る。"),
+      p("ブロック内の `self` をレシーバに切り替えて実行し、最後にレシーバ自身を返す `Kernel#tap_eval` を実装してください。"),
       rb(`
 p [1, 2].tap_eval { push(3) } #=> [1, 2, 3]
 p [1, 2].tap { push(3) }      #=> NoMethodError`),
     ],
-    hints: [note("`instance_exec` の本体は `vm_eval.c` の `rb_obj_instance_exec` です。C の関数から呼ぶと、その関数に渡されたブロックがそのまま使われます。")],
+    hints: [note("`instance_exec` の本体は `vm_eval.c` の `rb_obj_instance_exec` です。C 関数から呼び出すと、呼び出し元の関数に渡されたブロックがそのまま引き継がれます。")],
     answer: [
       diff("ruby/vm_eval.c", `
 @@ -2967,6 +2967,13 @@
@@ -2106,8 +2106,8 @@ end`),
     part: "第 3 部　組み込みメソッドを C で書く",
     title: "Object#immediate?",
     body: [
-      p("このまとまりの問い：Ruby のオブジェクトは、C ではどう見えるのか。"),
-      p("1. `main.rb` に次を書いて実行する。"),
+      p("ここからのテーマ：Ruby のオブジェクトは、C の世界ではどのように表現されているのか。"),
+      p("1. `main.rb` に次のコードを書いて実行します。値によって `equal?` の結果や `object_id` の並び方がどう違うか確認します。"),
       rb(`
 p 1.equal?(1)
 p "a".equal?("a")
@@ -2117,11 +2117,11 @@ p Object.new.object_id`),
     ],
     refs: [
       { title: "How Ruby Encodes References - Ruby Tiny Objects Explained（AppFolio Engineering）", url: "https://engineering.appfolio.com/appfolio-engineering/2019/6/25/how-ruby-encodes-references-ruby-tiny-objects-explained" },
-      { title: "Rubyのobject_id（Masaki Hara）", url: "https://speakerdeck.com/qnighy/rubynoobject-id" },
+      { title: "Ruby の object_id（Masaki Hara）", url: "https://speakerdeck.com/qnighy/rubynoobject-id" },
       { title: "第 2 章「オブジェクト」（Ruby ソースコード完全解説）", url: "https://i.loveruby.net/ja/rhg/book/object.html" },
     ],
     task: [
-      p("即値なら `true`、そうでなければ `false` を返す `Object#immediate?` を作る。"),
+      p("レシーバが即値なら `true`、そうでなければ `false` を返す `Object#immediate?` を実装してください。"),
       rb(`
 p 1.immediate?         #=> true
 p :sym.immediate?      #=> true
@@ -2130,7 +2130,7 @@ p((2**30).immediate?)  #=> false
 p 1.5.immediate?       #=> false
 p "str".immediate?     #=> false`),
     ],
-    hints: [note("即値かどうかは `RB_SPECIAL_CONST_P(obj)` で、C の真偽値を Ruby の値にするのは `RBOOL(…)` です。登録は `InitVM_Object` に書いてください。")],
+    hints: [note("即値かどうかは `RB_SPECIAL_CONST_P(obj)` で判定でき、C の真偽値は `RBOOL(…)` で Ruby の `true`・`false` に変換できます。メソッドの登録は `InitVM_Object` に書いてください。")],
     answer: [
       diff("ruby/object.c", `
 @@ -4403,6 +4403,12 @@
@@ -2188,19 +2188,19 @@ end`),
     slug: "array-second",
     title: "Array#at はどこにある？",
     body: [
-      p("1. `main.rb` に次を書いて実行する。"),
+      p("1. `main.rb` に次のコードを書いて実行します。`first` と `at` で `source_location` の返り値がどう違うか確認します。"),
       rb(`
 p Array.instance_method(:first).source_location
 p Array.instance_method(:at).source_location`),
-      p("2. {{array.c:2028|rb_ary_at(VALUE ary, VALUE pos)}} の関数の先頭に次の行を足して `make` し、`main.rb` に下を書いて実行する。どれで出力されるか。"),
+      p("2. {{array.c:2028|rb_ary_at(VALUE ary, VALUE pos)}} の先頭に次の 1 行を追加して `make` します。`main.rb` に下のコードを書いて実行し、どれで出力されるか確認します。"),
       c(`fprintf(stderr, "rb_ary_at called\\n");`),
       rb(`
 p [1, 2, 3].at(1)
 p [1, 2, 3][1]
 p [1, 2, 3].dig(1)`),
-      p("3. 2 の行は残したまま、{{vm_insnhelper.c:3936|val = (*cfunc->invoker)(recv, argc, argv, cfunc->func);}} の `val = (*cfunc->invoker)(recv, argc, argv, cfunc->func);` の前に次の行を足して `make` し、2 と同じコードを実行する。"),
+      p("3. 手順 2 の行は残したまま、{{vm_insnhelper.c:3936|val = (*cfunc->invoker)(recv, argc, argv, cfunc->func);}} の直前に次の 1 行を追加して `make` します。手順 2 と同じコードを実行し、どのメソッドが C 関数として呼ばれているか確認します。"),
       c(`fprintf(stderr, "cfunc %s\\n", rb_id2name(me->def->original_id));`),
-      p("4. {{array.c:9044|rb_define_method(rb_cArray, \"at\", rb_ary_at, 1);}} の行を消し、`make` して 2 と同じコードを実行する。"),
+      p("4. {{array.c:9044|rb_define_method(rb_cArray, \"at\", rb_ary_at, 1);}} の行を削除して `make` し、手順 2 と同じコードを実行して何が起きるか確認します。"),
     ],
     refs: [
       { title: "(3) 演習：メソッドの追加（Ruby Hack Challenge）", url: "https://github.com/ko1/rubyhackchallenge/blob/master/JA/3_practice.md" },
@@ -2208,15 +2208,15 @@ p [1, 2, 3].dig(1)`),
       { title: "第 4 章「クラス」（Ruby ソースコード完全解説）", url: "https://i.loveruby.net/ja/rhg/book/class.html" },
     ],
     task: [
-      p("`Array#second` を作る。"),
+      p("配列の 2 番目の要素を返す `Array#second` を実装してください。要素が 2 つ未満のときは `nil` を返します。"),
       rb(`
 p [1, 2, 3].second #=> 2
 p [1].second       #=> nil
 p [].second        #=> nil`),
     ],
     hints: [
-      note("メソッドの登録は `rb_define_method(クラス, \"名前\", 関数, 引数の数)` です。"),
-      note("配列の要素は `rb_ary_entry(ary, i)` で取れます。範囲外なら `nil` を返します。"),
+      note("メソッドの登録には `rb_define_method(クラス, \"名前\", 関数, 引数の数)` を使います。"),
+      note("配列の要素は `rb_ary_entry(ary, i)` で取得できます。インデックスが範囲外のときは `nil`（`Qnil`）を返します。"),
     ],
     answer: [
       diff("ruby/array.c", `
@@ -2269,7 +2269,7 @@ end`),
     slug: "integer-triple",
     title: "Integer#triple",
     body: [
-      p("1. {{numeric.c:4304|rb_int_mul(VALUE x, VALUE y)}} の関数の先頭に次の行を足して `make` し、`main.rb` に下を書いて実行する。どれで何が出力されるか。"),
+      p("1. {{numeric.c:4304|rb_int_mul(VALUE x, VALUE y)}} の先頭に次の 1 行を追加して `make` します。`main.rb` に下のコードを書いて実行し、それぞれの式で何が出力されるか（または出力されないか）確認します。"),
       c(`fprintf(stderr, "rb_int_mul: %s\\n", FIXNUM_P(x) ? "Fixnum" : "Bignum");`),
       rb(`
 p 7 * 3
@@ -2282,15 +2282,15 @@ p 7.send(:*, 3)`),
       { title: "YARV Maniacs 【第 9 回】 特化命令（るびま）", url: "https://magazine.rubyist.net/articles/0017/0017-YarvManiacs.html" },
     ],
     task: [
-      p("3 倍した値を返す `Integer#triple` を作る。"),
+      p("レシーバを 3 倍した値を返す `Integer#triple` を実装してください。"),
       rb(`
 p 7.triple       #=> 21
 p(-5.triple)     #=> -15
 p((2**70).triple) #=> 3541774862152233910272`),
     ],
     hints: [
-      note("`rb_int_mul(x, y)` は Integer の `x * y` を返します。"),
-      note("C の整数から Ruby の Integer（Fixnum）を作るには `INT2FIX(42)` のように書きます。"),
+      note("`rb_int_mul(x, y)` は `Integer` どうしの `x * y` を計算して返します。"),
+      note("C の整数から Ruby の `Integer`（Fixnum）を作るには、`INT2FIX(42)` のように書きます。"),
     ],
     answer: [
       diff("ruby/numeric.c", `
@@ -2343,13 +2343,13 @@ end`),
     slug: "string-shout",
     title: "String#shout",
     body: [
-      p("1. {{string.c:10087|rb_str_upcase(int argc, VALUE *argv, VALUE str)}} の関数の先頭に次の行を足して `make` し、`main.rb` に下を書いて実行する。どれで出力されるか。"),
+      p("1. {{string.c:10087|rb_str_upcase(int argc, VALUE *argv, VALUE str)}} の先頭に次の 1 行を追加して `make` します。`main.rb` に下のコードを書いて実行し、どれで出力されるか確認します。"),
       c(`fprintf(stderr, "rb_str_upcase called\\n");`),
       rb(`
 p "a".upcase
 p :a.upcase
 p "a".capitalize`),
-      p("2. {{vm_insnhelper.c:3936|val = (*cfunc->invoker)(recv, argc, argv, cfunc->func);}} と {{vm_eval.c:166|val = (*cfunc->invoker)(recv, argc, argv, cfunc->func);}} にある `val = (*cfunc->invoker)(recv, argc, argv, cfunc->func);` の前に、下の 1 行目と 2 行目をそれぞれ足す。`make` し、`main.rb` に下を書いて実行する。`inspect` はどちらで出力されるか。"),
+      p("2. {{vm_insnhelper.c:3936|val = (*cfunc->invoker)(recv, argc, argv, cfunc->func);}} の直前に下の 1 行目を、{{vm_eval.c:166|val = (*cfunc->invoker)(recv, argc, argv, cfunc->func);}} の直前に 2 行目を追加して `make` します。`main.rb` に下のコードを書いて実行し、`inspect` がどちらの経路で出力されるか確認します。"),
       c(`
 fprintf(stderr, "cfunc %s\\n", rb_id2name(me->def->original_id));
 fprintf(stderr, "call0 %s\\n", rb_id2name(me->def->original_id));`),
@@ -2361,7 +2361,7 @@ fprintf(stderr, "call0 %s\\n", rb_id2name(me->def->original_id));`),
       { title: "第 15 章「メソッド」（Ruby ソースコード完全解説）", url: "https://i.loveruby.net/ja/rhg/book/method.html" },
     ],
     task: [
-      p("大文字にして `!` を付けた文字列を返す `String#shout` を作る。レシーバは変えない。"),
+      p("レシーバを大文字にして末尾に `!` を付けた新しい文字列を返す `String#shout` を実装してください。元の文字列は変更せず、サブクラスで `upcase` が再定義されている場合はそちらを使います。"),
       rb(`
 s = "hello"
 p s.shout #=> "HELLO!"
@@ -2374,7 +2374,7 @@ p Loud.new("hello").shout #=> "LOUD!"`),
     ],
     hints: [
       note("C から Ruby のメソッドを呼ぶには `rb_funcall(recv, rb_intern(\"upcase\"), 0)` のように書きます。"),
-      note("文字列の末尾に C の文字列をつなげるには `rb_str_cat_cstr(str, \"?\")` のように書きます。"),
+      note("文字列の末尾に C の文字列を連結するには `rb_str_cat_cstr(str, \"?\")` のように書きます。"),
     ],
     answer: [
       diff("ruby/string.c", `
@@ -2427,7 +2427,7 @@ end`),
     slug: "hash-sum-values",
     title: "Hash#sum_values",
     body: [
-      p("1. {{hash.c:3342|return ST_CONTINUE;}} の `return ST_CONTINUE;` を `return ST_STOP;` に変えて `make` し、`main.rb` に次を書いて実行する。"),
+      p("1. {{hash.c:3342|return ST_CONTINUE;}} を `return ST_STOP;` に書き換えて `make` し、`main.rb` に次のコードを書いて実行します。反復処理がどう変わるか確認します。"),
       rb(`
 { a: 1, b: 2, c: 3 }.each_value { |v| p v }
 p({ a: 1, b: 2, c: 3 }.values)`),
@@ -2437,13 +2437,13 @@ p({ a: 1, b: 2, c: 3 }.values)`),
       { title: "Hash#each_value（るりま）", url: "https://docs.ruby-lang.org/ja/latest/method/Hash/i/each_value.html" },
     ],
     task: [
-      p("全ての value の合計を返す `Hash#sum_values` を作る。"),
+      p("ハッシュに含まれるすべての値の合計を返す `Hash#sum_values` を実装してください。空のハッシュでは `0` を返します。"),
       rb(`
 p({ a: 1, b: 2, c: 3 }.sum_values) #=> 6
 p({ x: 1, y: 0.5 }.sum_values)     #=> 1.5
 p({}.sum_values)                   #=> 0`),
     ],
-    hints: [note("`rb_hash_foreach(hash, func, arg)` は、要素ごとに `func(key, value, arg)` を呼びます。")],
+    hints: [note("`rb_hash_foreach(hash, func, arg)` は、ハッシュの要素ごとにコールバック関数 `func(key, value, arg)` を呼び出します。")],
     answer: [
       diff("ruby/hash.c", `
 @@ -7758,6 +7758,22 @@
@@ -2505,12 +2505,12 @@ end`),
     slug: "nil-to-s",
     title: "nil.to_s",
     body: [
-      p("1. `main.rb` に次を書いて実行する。"),
+      p("1. `main.rb` に次のコードを書いて実行します。`nil.to_s` が返す文字列オブジェクトの性質を確認します。"),
       rb(`
 p nil.to_s.frozen?
 p nil.to_s.equal?(nil.to_s)
 p "".equal?("")`),
-      p("2. {{object.c:1429|rb_nil_to_s(VALUE obj)}} の関数の先頭に次の行を足して `make` し、`main.rb` に下を書いて実行する。どれで出力されるか。"),
+      p("2. {{object.c:1429|rb_nil_to_s(VALUE obj)}} の先頭に次の 1 行を追加して `make` します。`main.rb` に下のコードを書いて実行し、どの式で出力されるか確認します。"),
       c(`fprintf(stderr, "rb_nil_to_s called\\n");`),
       rb(`
 p nil.to_s
@@ -2524,12 +2524,12 @@ p nil.inspect`),
       { title: "第 2 章「オブジェクト」（Ruby ソースコード完全解説）", url: "https://i.loveruby.net/ja/rhg/book/object.html" },
     ],
     task: [
-      p("`nil.to_s` が `\"(nil)\"` を返すようにする。"),
+      p("`nil.to_s` が `\"(nil)\"` を返すように変更してください。"),
       rb(`
 p nil.to_s   #=> "(nil)"
 p "x=#{nil}" #=> "x=(nil)"`),
     ],
-    hints: [note("C の文字列から Ruby の String を作るには `rb_str_new_cstr(\"hoge\")` のように書きます。")],
+    hints: [note("C の文字列から Ruby の `String` を作るには `rb_str_new_cstr(\"hoge\")` のように書きます。")],
     answer: [
       diff("ruby/object.c", `
 @@ -1428,7 +1428,7 @@
@@ -2559,14 +2559,14 @@ end`),
     slug: "proc-kind",
     title: "Proc#kind",
     body: [
-      p("1. `main.rb` に次を書いて実行する。"),
+      p("1. `main.rb` に次のコードを書いて実行します。proc と lambda で `lambda?` の返り値や引数チェックがどう違うか確認します。"),
       rb(`
 pr = proc { |a, b| [a, b] }
 l = lambda { |a, b| [a, b] }
 p pr.lambda?, l.lambda?
 p pr.call(1)
 p l.call(1)`),
-      p("2. {{proc.c:827|return RBOOL(proc->header.is_lambda);}} の `return` の行を `return Qtrue;` に変えて `make` し、1 と同じコードを実行する。"),
+      p("2. {{proc.c:827|return RBOOL(proc->header.is_lambda);}} を `return Qtrue;` に書き換えて `make` し、手順 1 と同じコードを実行します。どこが変わってどこが変わらないか確認します。"),
     ],
     refs: [
       { title: "手続きオブジェクトの挙動の詳細（るりま）", url: "https://docs.ruby-lang.org/ja/latest/doc/spec=2flambda_proc.html" },
@@ -2574,13 +2574,13 @@ p l.call(1)`),
       { title: "第 16 章「ブロック」（Ruby ソースコード完全解説）", url: "https://i.loveruby.net/ja/rhg/book/iterator.html" },
     ],
     task: [
-      p("lambda なら `:lambda`、そうでなければ `:proc` を返す `Proc#kind` を作る。"),
+      p("lambda なら `:lambda`、そうでなければ `:proc` を返す `Proc#kind` を実装してください。"),
       rb(`
 p(-> {}.kind)                #=> :lambda
 p proc {}.kind               #=> :proc
 p method(:puts).to_proc.kind #=> :lambda`),
     ],
-    hints: [note("シンボルは `ID2SYM(rb_intern(\"lambda\"))` で作れます。登録は `Init_Proc` の `\"lambda?\"` の行の近くに書いてください。")],
+    hints: [note("シンボルは `ID2SYM(rb_intern(\"lambda\"))` で作れます。メソッドの登録は `Init_Proc` にある `\"lambda?\"` の近くに書いてください。")],
     answer: [
       diff("ruby/proc.c", `
 @@ -5447,6 +5447,14 @@
@@ -2634,7 +2634,7 @@ end`),
     slug: "attr-predicate",
     title: "Module#attr_predicate",
     body: [
-      p("1. `main.rb` に次を書いて実行する。"),
+      p("1. `main.rb` に次のコードを書いて実行します。`attr_reader` で定義したメソッドと `def` で定義したメソッドで、`TracePoint` のイベントがどう違うか確認します。"),
       rb(`
 class C
   attr_reader :x
@@ -2650,7 +2650,7 @@ TracePoint.new(:call, :c_call) { |tp| p [tp.event, tp.method_id] }.enable { c.x;
       { title: "Advent of YARV: Part 6 - Calling methods (1)（Kevin Newton）", url: "https://kddnewton.com/2022/12/06/advent-of-yarv-part-6.html" },
     ],
     task: [
-      p("インスタンス変数の値を返す `名前?` のメソッドを定義する `Module#attr_predicate` を作る。戻り値は、定義したメソッド名の配列。"),
+      p("インスタンス変数 `@名前` の値を返す `名前?` メソッドを定義する `Module#attr_predicate` を実装してください。戻り値は、定義したメソッド名（シンボル）の配列にします。"),
       rb(`
 class User
   p attr_predicate(:admin, :guest) #=> [:admin?, :guest?]
@@ -2663,7 +2663,7 @@ end
 p User.new(true).admin? #=> true
 p User.new(true).guest? #=> nil`),
     ],
-    hints: [note("`rb_add_method` は `method.h` で宣言されているので、`object.c` に `#include \"method.h\"` を足します。引数から ID を作るのは、`attr_reader` と同じく `id_for_attr` で書けます。登録は `InitVM_Object` で行うので、関数はそれより前に書いてください。")],
+    hints: [note("`rb_add_method` は `method.h` で宣言されているため、`object.c` に `#include \"method.h\"` を追加します。引数から ID を取得する処理は `attr_reader` と同じく `id_for_attr` が使えます。登録は `InitVM_Object` で行うため、関数はそれより前に定義してください。")],
     answer: [
       diff("ruby/object.c", `
 @@ -4403,6 +4403,23 @@
@@ -2736,7 +2736,7 @@ end`),
     slug: "define-method",
     title: "Module#define_private_method",
     body: [
-      p("1. `main.rb` に次を書いて実行する。"),
+      p("1. `main.rb` に次のコードを書いて実行します。`private` の後ろで定義したメソッドと、外から `Foo.define_method` で定義したメソッドの可視性を確認します。"),
       rb(`
 class Foo
   private
@@ -2748,7 +2748,7 @@ Foo.define_method(:c) { 3 }
 p Foo.private_method_defined?(:a)
 p Foo.private_method_defined?(:b)
 p Foo.private_method_defined?(:c)`),
-      p("2. {{proc.c:3271|scope_visi = CREF_SCOPE_VISI(cref);}} の行を消し、`make` して 1 と同じコードを実行する。"),
+      p("2. {{proc.c:3271|scope_visi = CREF_SCOPE_VISI(cref);}} の行を削除して `make` し、手順 1 と同じコードを実行します。どのメソッドの可視性が変わるか確認します。"),
     ],
     refs: [
       { title: "Bug #19749: Confirm correct behaviour when attaching private method with #define_method（Ruby Issue Tracking System）", url: "https://bugs.ruby-lang.org/issues/19749" },
@@ -2756,7 +2756,7 @@ p Foo.private_method_defined?(:c)`),
       { title: "第 14 章「コンテキスト」（Ruby ソースコード完全解説）", url: "https://i.loveruby.net/ja/rhg/book/module.html" },
     ],
     task: [
-      p("`define_method` と同じ引数を受け取り、いつも private のメソッドを定義する `Module#define_private_method` を作る。戻り値は、定義したメソッド名のシンボル。"),
+      p("`define_method` と同じ引数を受け取り、常に private メソッドとして定義する `Module#define_private_method` を実装してください。戻り値は、定義したメソッド名のシンボルにします。"),
       rb(`
 class Vault
   p define_private_method(:secret) { 42 } #=> :secret
@@ -2824,7 +2824,7 @@ end`),
     slug: "kernel-try",
     title: "Kernel#try",
     body: [
-      p("1. `main.rb` に次を書いて実行する。"),
+      p("1. `main.rb` に次のコードを書いて実行します。`Array#flatten` や `Array()` が内部でどの変換メソッドの存在を確認しているか見てみます。"),
       rb(`
 o = Object.new
 def o.respond_to_missing?(name, include_private)
@@ -2841,13 +2841,13 @@ p Array(o)`),
       { title: "Object#respond_to_missing?（るりま）", url: "https://docs.ruby-lang.org/ja/latest/method/Object/i/respond_to_missing=3f.html" },
     ],
     task: [
-      p("メソッドがあれば呼んだ結果を、なければ `nil` を返す `Kernel#try` を作る。"),
+      p("指定されたメソッドが存在すればそれを呼び出した結果を返し、存在しなければ `nil` を返す `Kernel#try` を実装してください。"),
       rb(`
 p "ruby".try(:upcase)      #=> "RUBY"
 p 1.try(:+, 2)             #=> 3
 p nil.try(:no_such_method) #=> nil`),
     ],
-    hints: [note("`vm_eval.c` の `rb_check_funcall(recv, mid, argc, argv)` は、呼べなければ `Qundef` を返します。`Qundef` かどうかは `UNDEF_P(v)` で確かめます。登録は `Init_vm_eval` の `\"public_send\"` の行の近くに書いてください。")],
+    hints: [note("`vm_eval.c` の `rb_check_funcall(recv, mid, argc, argv)` は、メソッドを呼べない場合に `Qundef` を返します。`Qundef` かどうかは `UNDEF_P(v)` で判定できます。登録は `Init_vm_eval` の `\"public_send\"` の近くに書いてください。")],
     answer: [
       diff("ruby/vm_eval.c", `
 @@ -2967,6 +2967,14 @@
