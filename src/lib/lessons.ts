@@ -2796,7 +2796,7 @@ end`),
   },
   {
     slug: "nil-to-s",
-    title: "凍結文字列と式展開（nil.to_s）",
+    title: "frozen string と式展開（nil.to_s）",
     body: [
       p("1. `main.rb` に次のコードを書いて実行します。`nil.to_s` が返す空文字列オブジェクトの性質を確認します。"),
       rb(`
