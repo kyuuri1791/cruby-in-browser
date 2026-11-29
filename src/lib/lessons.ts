@@ -389,13 +389,13 @@ end`),
       p("コンパイラが出力した命令列を実行するのが YARV（Ruby VM）です。"),
       p("1. `main.rb` に次のコードを書いて実行します。`+` がどの VM 命令にコンパイルされているか確認します。"),
       rb(`puts RubyVM::InstructionSequence.compile("p 1 + 2").disasm`),
-      p("2. `opt_plus` 命令が呼ぶ高速パス {{vm_insnhelper.c:7064|return rb_fix_plus_fix(recv, obj);}} の直前に次の 1 行を追加し、`main.rb` に下のコードを書いて実行します。どの式で `fast path` が出力されるか確認します。"),
+      p("2. `opt_plus` 命令が呼ぶ fast path {{vm_insnhelper.c:7064|return rb_fix_plus_fix(recv, obj);}} の直前に次の 1 行を追加し、`main.rb` に下のコードを書いて実行します。どの式で `fast path` が出力されるか確認します。"),
       c(`fprintf(stderr, "fast path\\n");`),
       rb(`
 p 1 + 2
 p 1.send(:+, 2)
 p "a" + "b"`),
-      note("同じ `+` でも `1 + 2` は高速パスを通るのに、`1.send(:+, 2)` や `\"a\" + \"b\"` が通らないのはなぜでしょうか？"),
+      note("同じ `+` でも `1 + 2` は fast path を通るのに、`1.send(:+, 2)` や `\"a\" + \"b\"` が通らないのはなぜでしょうか？"),
     ],
     refs: [
       {
@@ -465,7 +465,7 @@ end`),
     slug: "p-call",
     title: "C の関数",
     body: [
-      p("第 1 部の最後です。VM の高速パスを通らなかったとき、最終的にどの C 関数が実行されるかを確かめます。"),
+      p("第 1 部の最後です。VM の fast path を通らなかったとき、最終的にどの C 関数が実行されるかを確かめます。"),
       p("1. C 実装のメソッドを呼び出す {{vm_insnhelper.c:3936|val = (*cfunc->invoker)(recv, argc, argv, cfunc->func);}} の直前に次の 1 行を追加し、`main.rb` に下のコードを書いて実行します。`cfunc +` がどちらの式で出力されるか確認します。"),
       c(`if (me->def->original_id == idPLUS) fprintf(stderr, "cfunc +\\n");`),
       rb(`
@@ -1535,7 +1535,7 @@ end`),
       rb(`
 puts RubyVM::InstructionSequence.compile("x = 1; y = 2; p x + y").disasm
 puts RubyVM::InstructionSequence.compile("x = 1; y = 2; p x.send(:+, y)").disasm`),
-      p("2. `opt_plus` の高速パス（`vm_opt_plus`）と通常の C 関数呼び出しの両方にデバッグ出力を入れます。{{vm_insnhelper.c:7064|return rb_fix_plus_fix(recv, obj);}} の直前に下の 1 行目を、{{vm_insnhelper.c:3936|val = (*cfunc->invoker)(recv, argc, argv, cfunc->func);}} の直前に 2 行目を追加します。"),
+      p("2. `opt_plus` の fast path（`vm_opt_plus`）と通常の C 関数呼び出しの両方にデバッグ出力を入れます。{{vm_insnhelper.c:7064|return rb_fix_plus_fix(recv, obj);}} の直前に下の 1 行目を、{{vm_insnhelper.c:3936|val = (*cfunc->invoker)(recv, argc, argv, cfunc->func);}} の直前に 2 行目を追加します。"),
       c(`
 fprintf(stderr, "fast path\\n");
 if (me->def->original_id == idPLUS) fprintf(stderr, "cfunc +\\n");`),
@@ -1563,7 +1563,7 @@ p x + y`),
       },
     ],
     task: [
-      p("手順 2 の `fast path`（整数どうしの高速パス）を通った回数を返す `RubyVM.opt_plus_count` を実装してください。"),
+      p("手順 2 でログを入れた fast path（整数どうしの加算）を通った回数を返す `RubyVM.opt_plus_count` を実装してください。"),
       rb(`
 a = 1
 b = 2
@@ -2348,7 +2348,7 @@ p Foo.new.strict(1) #=> ArgumentError`),
     ],
     hints: [
       note("`proc.c` でブロックから Proc を作る {{proc.c:3159|body = rb_block_lambda();}} を `rb_block_proc()` に変え、{{proc.c:3211|proc->header.is_lambda = TRUE;}} を削除します。"),
-      note("VM 側では、{{vm_insnhelper.c:4281|if (vm_block_type(block) == block_type_iseq) {}} の高速パスを `proc->header.is_lambda` のときだけに絞ります。すると proc のときは `vm_invoke_bmethod`（{{vm.c:2062|return invoke_block_from_c_proc(ec, proc, self, argc, argv, kw_splat, block_handler, TRUE, NULL, me);}}）に進むので、そこでも `TRUE` ではなく `proc->header.is_lambda` を渡します。"),
+      note("VM 側では、{{vm_insnhelper.c:4281|if (vm_block_type(block) == block_type_iseq) {}} の fast path を `proc->header.is_lambda` のときだけに絞ります。すると proc のときは `vm_invoke_bmethod`（{{vm.c:2062|return invoke_block_from_c_proc(ec, proc, self, argc, argv, kw_splat, block_handler, TRUE, NULL, me);}}）に進むので、そこでも `TRUE` ではなく `proc->header.is_lambda` を渡します。"),
     ],
     answer: [
       diff("ruby/proc.c", `
