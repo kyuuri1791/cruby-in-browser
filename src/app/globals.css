@@ -81,15 +81,15 @@ button.link:hover { text-decoration: underline; background: none; }
 .about-dialog li { margin-bottom: 4px; }
 
 /* 全体の並び: 教材 | 作業台 */
-.lesson { display: grid; grid-template-columns: var(--lesson-w, 480px) 1px minmax(0, 1fr); height: calc(100vh - var(--header-h)); }
-.lesson-pane { min-width: 0; min-height: 0; display: grid; background: var(--bg); }
-.lesson-pane-inner { display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); min-height: 0; min-width: 0; }
-.lesson-scroll { overflow-y: auto; min-height: 0; }
+.lesson { display: grid; grid-template-columns: var(--lesson-w, 480px) 1px minmax(0, 1fr); height: calc(100vh - var(--header-h)); overflow: hidden; }
+.lesson-pane { min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); }
+.lesson-pane-inner { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; min-width: 0; }
+.lesson-scroll { flex: 1 1 0; overflow-y: auto; min-height: 0; }
 
 /* 目次 */
-.lesson-toc { border-bottom: 1px solid var(--border); background: var(--chrome); }
-.lesson-toc ol { padding-bottom: 6px !important; }
-.toc-toggle { display: flex; align-items: center; gap: 4px; width: 100%; padding: 6px 16px 6px 12px; border: none; border-radius: 0; background: transparent; color: var(--muted); font-size: 12px; text-align: left; }
+.lesson-toc { flex: 0 1 auto; display: flex; flex-direction: column; min-height: 0; max-height: 100%; border-bottom: 1px solid var(--border); background: var(--chrome); }
+.lesson-toc ol { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-bottom: 6px !important; }
+.toc-toggle { flex: 0 0 auto; display: flex; align-items: center; gap: 4px; width: 100%; padding: 6px 16px 6px 12px; border: none; border-radius: 0; background: transparent; color: var(--muted); font-size: 12px; text-align: left; }
 .toc-toggle:hover { background: var(--hover); color: var(--fg); }
 .toc-toggle .chevron { width: 16px; text-align: center; }
 .toc-count { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--faint); }
@@ -101,9 +101,11 @@ button.link:hover { text-decoration: underline; background: none; }
 .toc-item.active .toc-num { color: var(--accent); }
 .toc-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .toc-part { padding: 8px 16px 2px 16px; color: var(--muted); font-size: 11px; font-weight: 600; }
+.toc-section { padding: 6px 16px 1px 22px; color: var(--faint); font-size: 11px; font-weight: 600; }
 
 /* 問題文 */
 .lesson-text { padding: 20px 24px 40px; max-width: 720px; }
+.lesson-kicker { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
 .lesson-text h1 { font-size: 19px; line-height: 1.4; margin: 0 0 14px; font-weight: 700; }
 .lesson-text h2 { font-size: 13px; margin: 0 0 6px; font-weight: 700; color: var(--accent); letter-spacing: 0.04em; }
 .lesson-text p, .lesson-text li { font-size: 14px; line-height: 1.75; }
@@ -120,7 +122,8 @@ button.link:hover { text-decoration: underline; background: none; }
 .lesson-text .refs { margin: 16px 0; padding-top: 12px; border-top: 1px solid var(--border); }
 .lesson-text .refs h2 { color: var(--muted); }
 .lesson-text .refs ul { margin: 0; padding-left: 1.2em; }
-.lesson-text .refs li { font-size: 13px; line-height: 1.7; }
+.lesson-text .refs li { font-size: 13px; line-height: 1.65; margin-bottom: 6px; }
+.lesson-text .refs .ref-note { font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: 1px; }
 
 /* 解答例の差分（GitHub の差分の見た目） */
 .diffblock { margin: 0 0 12px; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
@@ -272,10 +275,12 @@ body.resizing-y, body.resizing-y * { cursor: row-resize !important; user-select:
 
 @media (max-width: 900px) {
   /* 狭い画面では縦に積む（ドラッグでの大きさ変更は使わない） */
-  .lesson { grid-template-columns: 1fr !important; height: auto; }
+  .lesson { grid-template-columns: 1fr !important; height: auto; overflow: visible; }
   .lesson > .splitter, .workbench > .splitter { display: none; }
   .lesson-pane { overflow: visible; border-bottom: 1px solid var(--border); }
-  .lesson-scroll { overflow: visible; }
+  .lesson-toc { max-height: none; }
+  .lesson-toc ol { overflow: visible; }
+  .lesson-scroll { flex: none; overflow: visible; }
   .workbench { grid-template-columns: 1fr !important; grid-template-rows: auto minmax(0, 1fr); height: 100vh; }
   .wb-explorer { max-height: none; overflow: visible; }
   .wb-explorer-title, .wb-tree-folder { display: none; }

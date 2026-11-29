@@ -38,3 +38,9 @@ export function setEdit(key: string, text: string | undefined) {
   if (text === undefined) edits.delete(key);
   else edits.set(key, text);
 }
+
+export function clearCEdits() {
+  for (const key of [...edits.keys()]) {
+    if (!key.endsWith(".rb") && !key.startsWith("bin/") && key !== ".rspec") edits.delete(key);
+  }
+}

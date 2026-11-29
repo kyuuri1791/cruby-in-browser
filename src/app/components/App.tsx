@@ -72,6 +72,7 @@ export default function App({ lessons, initialSlug }: { lessons: Lesson[]; initi
               {lessons.map((l, i) => (
                 <li key={l.slug}>
                   {l.part && <div className="toc-part">{l.part}</div>}
+                  {l.section && <div className="toc-section">{l.section}</div>}
                   <button className={l.slug === slug ? "toc-item active" : "toc-item"} aria-current={l.slug === slug ? "page" : undefined} onClick={() => show(l.slug, true)}>
                     <span className="toc-num">{i}</span>
                     <span className="toc-title">{l.title}</span>
@@ -83,6 +84,20 @@ export default function App({ lessons, initialSlug }: { lessons: Lesson[]; initi
           <div className="lesson-scroll" ref={textRef}>
             <article className="lesson-text" key={lesson.slug}>
               {pager("top")}
+              {(() => {
+                // 現在位置の部・節ラベル（直前までの part / section を引き継ぐ）
+                let part: string | undefined;
+                let section: string | undefined;
+                for (let k = 0; k <= index; k++) {
+                  if (lessons[k].part) {
+                    part = lessons[k].part;
+                    section = undefined;
+                  }
+                  if (lessons[k].section) section = lessons[k].section;
+                }
+                const kicker = [part, section].filter(Boolean).join(" / ");
+                return kicker && index > 0 && index < lessons.length - 1 ? <div className="lesson-kicker">{kicker}</div> : null;
+              })()}
               <h1>{lesson.title}</h1>
               {lesson.body && <LessonBody blocks={lesson.body} copyable onLocate={locate} />}
               {lesson.refs && (
@@ -92,6 +107,7 @@ export default function App({ lessons, initialSlug }: { lessons: Lesson[]; initi
                     {lesson.refs.map((r) => (
                       <li key={r.url}>
                         <a href={r.url} target="_blank">{r.title}</a>
+                        {r.note && <div className="ref-note">{r.note}</div>}
                       </li>
                     ))}
                   </ul>

@@ -22,7 +22,12 @@ await page.goto(BASE);
 await page.waitForSelector('.lesson-toc', { timeout: 60000 });
 r.expect('目次は最初は閉じている', (await page.$$('.lesson-toc li')).length === 0);
 await page.click('.toc-toggle');
-r.expect('トップがそのままアプリで、目次を開くと 37 個並ぶ', (await page.$$('.lesson-toc li')).length === 37);
+r.expect('トップがそのままアプリで、目次を開くと 35 個並ぶ', (await page.$$('.lesson-toc li')).length === 35);
+const tocCheck = await page.evaluate(() => ({
+  docOverflow: document.documentElement.scrollHeight - window.innerHeight,
+  tocScrollable: document.querySelector('.lesson-toc ol').scrollHeight > document.querySelector('.lesson-toc ol').clientHeight,
+}));
+r.expect('目次を開いてもページ全体が縦にはみ出さない', tocCheck.docOverflow <= 0 && tocCheck.tocScrollable, JSON.stringify(tocCheck));
 r.expect('教材の欄を畳むボタンがない', !(await page.$('.lesson-collapse, .lesson-expand')));
 r.expect('クリアの印がない', !(await page.$('.done-mark')));
 
@@ -56,7 +61,7 @@ await h.waitIdle();
 r.expect('実行中もボタンの位置と幅が変わらない', beforeRects === duringRects && beforeRects === (await rects()), `${beforeRects} / ${duringRects}`);
 
 // 3. array: 書き換えると M が付く。保存はしない
-await page.goto(`${BASE}/?lesson=array-second`);
+await page.goto(`${BASE}/?lesson=array-shared`);
 await h.waitEditor();
 r.expect('章を開くと main.rb が開く', (await page.$eval('.wb-file', (e) => e.textContent)) === 'main.rb');
 await h.open('array.c');
@@ -73,13 +78,13 @@ r.expect('保存中・保存済みの表示がない', !(await page.$eval('.wb-t
 r.expect('localStorage に何も保存しない', (await page.evaluate(() => localStorage.length)) === 0);
 
 // 4. 答えを貼り付けて課題チェック
-await h.replaceText(answers['array-second']['array.c']);
+await h.replaceText(answers['array-shared']['array.c']);
 t = Date.now();
 await h.click('make');
 await h.click('bin/rspec');
 out = await h.out();
 r.expect('make で wasm-ld の「not yet stable」の警告が出ない', !out.includes('not yet stable'), out);
-r.expect(`array: spec が通る (${Date.now() - t}ms)`, out.includes('$ bin/rspec spec/27_spec.rb') && out.includes('3 examples, 0 failures') && out.includes('  #second'), out);
+r.expect(`array: spec が通る (${Date.now() - t}ms)`, out.includes('$ bin/rspec spec/28_spec.rb') && out.includes('3 examples, 0 failures') && out.includes('  #shared?'), out);
 await h.open('libruby-edit.so');
 info = await page.$eval('.binary-info', (e) => e.innerText);
 r.expect('libruby-edit.so の情報', /^WebAssembly 共有ライブラリ・[\d,]+ バイト$/.test(info.trim()), info);
@@ -94,18 +99,18 @@ await page.screenshot({ path: SHOTS + 'array-done.png' });
 // 5. 目次で章を切り替える（ページは読み込み直さない）
 const outBefore = await h.out();
 await page.evaluate(() => { window.__noReload = true; });
-await goToc('String#shout');
-await page.waitForFunction(() => location.search === '?lesson=string-shout');
+await goToc('String の内部表現と Copy-on-Write');
+await page.waitForFunction(() => location.search === '?lesson=string-storage');
 r.expect('章を切り替えても読み込み直さない', await page.evaluate(() => window.__noReload === true));
-r.expect('問題文が切り替わる', (await page.$eval('.lesson-text h1', (e) => e.textContent)).includes('String#shout'));
+r.expect('問題文が切り替わる', (await page.$eval('.lesson-text h1', (e) => e.textContent)).includes('String の内部表現'));
 r.expect('出力の内容が残る', (await h.out()) === outBefore);
 r.expect('章を切り替えると main.rb が開く', (await page.$eval('.wb-file', (e) => e.textContent)) === 'main.rb');
-r.expect('課題をチェックのボタンが今の章の spec になる', (await page.$$eval('.wb-term-head button', (bs) => bs.map((b) => b.textContent).join('|'))).includes('bin/rspec spec/29_spec.rb'));
+r.expect('課題をチェックのボタンが今の章の spec になる', (await page.$$eval('.wb-term-head button', (bs) => bs.map((b) => b.textContent).join('|'))).includes('bin/rspec spec/27_spec.rb'));
 await h.open('array.c');
 r.expect('章を切り替えても書き換えが残る', await hasM());
 await page.goBack();
-await page.waitForFunction(() => location.search === '?lesson=array-second');
-r.expect('ブラウザの戻るで前の章に戻る', (await page.$eval('.lesson-text h1', (e) => e.textContent)).includes('Array#at') && (await page.evaluate(() => window.__noReload === true)));
+await page.waitForFunction(() => location.search === '?lesson=array-shared');
+r.expect('ブラウザの戻るで前の章に戻る', (await page.$eval('.lesson-text h1', (e) => e.textContent)).includes('Array の共有') && (await page.evaluate(() => window.__noReload === true)));
 // main.rb は全ての章で同じ。書き換えは章を移っても残る
 r.expect('「試すコード」の欄がない', !(await page.$('.try')));
 await h.open('main.rb');
@@ -115,31 +120,31 @@ await page.waitForFunction(() => location.search === '?lesson=nil-to-s');
 await h.open('main.rb');
 r.expect('章を切り替えても main.rb の書き換えが残る', (await page.$eval('.cm-content', (e) => e.innerText)).includes(':edited_in_array'));
 await page.goBack();
-await page.waitForFunction(() => location.search === '?lesson=array-second');
+await page.waitForFunction(() => location.search === '?lesson=array-shared');
 // spec/ に全章の spec がある
 await page.$$eval('.wb-tree-folder', (fs) => fs.filter((f) => f.textContent.includes('spec') && f.textContent.includes('›')).forEach((f) => f.click()));
 const specNames = await page.$$eval('.wb-tree-item .name', (es) => es.map((e) => e.textContent).filter((t) => t.endsWith('_spec.rb')));
-r.expect('spec フォルダに課題のある全て（35 個）の spec がある', specNames.length === 35, specNames.join(','));
+r.expect('spec フォルダに課題のある全て（33 個）の spec がある', specNames.length === 33, specNames.join(','));
 
 // 6. 再読み込みすると元に戻る
-await page.goto(`${BASE}/?lesson=array-second`);
+await page.goto(`${BASE}/?lesson=array-shared`);
 await h.waitEditor();
 await h.open('array.c');
-r.expect('再読み込みすると書き換えが消える', !(await hasM()) && !(await page.$eval('.cm-content', (e) => e.innerText)).includes('ary_second'));
+r.expect('再読み込みすると書き換えが消える', !(await hasM()) && !(await page.$eval('.cm-content', (e) => e.innerText)).includes('ary_shared_p'));
 
 // 7. コンパイルエラー → クリックで行へ移動
-await h.replaceText(answers['array-second']['array.c'].replace('return rb_ary_entry(self, 1);', 'return rb_ary_entry(self, 1)'));
+await h.replaceText(answers['array-shared']['array.c'].replace('return RBOOL(ARY_SHARED_P(self));', 'return RBOOL(ARY_SHARED_P(self))'));
 await h.click('make');
 await h.click('./ruby main.rb');
 out = await h.out();
 r.expect('コンパイルエラーで make が止まる', out.includes("expected ';'") && /make: \*\*\* \[Makefile:\d+: out\/array\.o\] Error 1/.test(out), out.slice(-800));
 await page.$$eval('.diag-link', (ls) => ls.find((l) => /^array\.c:\d+:\d+$/.test(l.textContent)).click());
 await new Promise((res) => setTimeout(res, 300));
-r.expect('エラー行へ移動する', (await page.$eval('.cm-activeLine', (e) => e.innerText)).includes('rb_ary_entry(self, 1)'));
+r.expect('エラー行へ移動する', (await page.$eval('.cm-activeLine', (e) => e.innerText)).includes('ARY_SHARED_P(self)'));
 
 // 8. 元に戻す（2 回押し）
 await page.$$eval('.wb-toolbar button', (bs) => bs.find((b) => b.textContent.includes('元に戻す')).click());
-await page.$$eval('.wb-toolbar button', (bs) => bs.find((b) => b.textContent.includes('本当に')).click());
+await page.$$eval('.wb-toolbar button', (bs) => bs.find((b) => b.textContent.includes('本当に元に戻す')).click());
 r.expect('元に戻すと M が消える', !(await hasM()));
 
 // 9. main.rb: 無限ループを止める、エラー行へ移動
@@ -208,7 +213,7 @@ await page.click('.about-trigger');
 await page.mouse.click(5, 5);
 r.expect('このサイトについて: 背景をクリックすると閉じる', !(await dialogOpen()));
 await page.setViewport({ width: 390, height: 844 });
-await page.goto(`${BASE}/?lesson=array-second`);
+await page.goto(`${BASE}/?lesson=array-shared`);
 await page.waitForSelector('.wb-tree', { timeout: 60000 });
 const over = await page.evaluate(() => [document.documentElement.scrollWidth - window.innerWidth, [...document.querySelectorAll('body *')].filter((e) => e.getBoundingClientRect().right > window.innerWidth + 1).slice(0, 5).map((e) => e.className || e.tagName).join(',')]);
 r.expect('スマホ幅で横にはみ出さない', over[0] <= 0, JSON.stringify(over));

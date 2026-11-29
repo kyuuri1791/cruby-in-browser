@@ -5,7 +5,7 @@ import { useResizable } from "@/lib/useResizable";
 import CodeEditor, { type CodeEditorHandle } from "./CodeEditor";
 import { getRunner, RUN_TIME_LIMIT_MS, type OutputLine } from "@/lib/runner";
 import BinaryInfo from "./BinaryInfo";
-import { getEdit, loadManifest, loadOriginal, setEdit, type Manifest } from "@/lib/sources";
+import { clearCEdits, getEdit, loadManifest, loadOriginal, setEdit, type Manifest } from "@/lib/sources";
 import { specPath } from "@/lib/lessons";
 
 type Props = {
@@ -83,6 +83,7 @@ export default function Workbench({ current, specs, ref }: Props) {
   const [lines, setLines] = useState<OutputLine[]>([]);
   const [running, setRunning] = useState(false);
   const [confirmRevert, setConfirmRevert] = useState(false);
+  const [confirmRevertAll, setConfirmRevertAll] = useState(false);
   // Worker の中のファイル（本体、lib、.so、make が作った .o など）
   const [vfsFiles, setVfsFiles] = useState<string[]>([]);
   const [filesVersion, setFilesVersion] = useState(0);
@@ -197,6 +198,18 @@ export default function Workbench({ current, specs, ref }: Props) {
     }
     setConfirmRevert(false);
     if (file !== null) setEdited(file, undefined);
+  };
+
+  const hasAnyCEdits = Object.keys(edits).length > 0;
+  const revertAll = () => {
+    if (!confirmRevertAll) {
+      setConfirmRevertAll(true);
+      setTimeout(() => setConfirmRevertAll(false), 3000);
+      return;
+    }
+    setConfirmRevertAll(false);
+    setEdits({});
+    clearCEdits();
   };
 
   // 出力は実行のたびに消さずに追記していく（古い行から捨てる）
@@ -361,6 +374,9 @@ export default function Workbench({ current, specs, ref }: Props) {
           <button className="ghost" onClick={() => editor.current?.openSearch()} disabled={!file || binary}>検索</button>
           <button className="ghost" onClick={revert} disabled={!isChanged(file)}>
             {confirmRevert ? "本当に元に戻す？" : "元に戻す"}
+          </button>
+          <button className="ghost" onClick={revertAll} disabled={!hasAnyCEdits} title="書き換えた C ファイルをすべて元に戻す">
+            {confirmRevertAll ? "本当にすべて戻す？" : "すべて戻す"}
           </button>
         </div>
         <div className="wb-editor">

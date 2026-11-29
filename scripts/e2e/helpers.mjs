@@ -85,13 +85,11 @@ const after = (s, line, add) => {
 };
 export const answers = {
   version: { 'version.c': src('version').replace('"ruby " RUBY_VERSION', '"myruby " RUBY_VERSION') },
-  'array-second': { 'array.c': after(before(src('array'), 'Init_Array', 'static VALUE\nary_second(VALUE self)\n{\n    return rb_ary_entry(self, 1);\n}'), '    rb_define_method(rb_cArray, "push", rb_ary_push_m, -1);', 'rb_define_method(rb_cArray, "second", ary_second, 0);') },
-  'string-shout': { 'string.c': after(before(src('string'), 'Init_String', 'static VALUE\nstr_shout(VALUE self)\n{\n    VALUE result = rb_funcall(self, rb_intern("upcase"), 0);\n    rb_str_cat_cstr(result, "!");\n    return result;\n}'), '    rb_define_method(rb_cString, "upcase", rb_str_upcase, -1);', 'rb_define_method(rb_cString, "shout", str_shout, 0);') },
-  'integer-triple': { 'numeric.c': after(before(src('numeric'), 'Init_Numeric', 'static VALUE\nint_triple(VALUE self)\n{\n    return rb_int_mul(self, INT2FIX(3));\n}'), '    rb_define_method(rb_cInteger, "*", rb_int_mul, 1);', 'rb_define_method(rb_cInteger, "triple", int_triple, 0);') },
+  'array-shared': { 'array.c': after(before(src('array'), 'Init_Array', 'static VALUE\nary_shared_p(VALUE self)\n{\n    return RBOOL(ARY_SHARED_P(self));\n}'), '    rb_define_method(rb_cArray, "push", rb_ary_push_m, -1);', 'rb_define_method(rb_cArray, "shared?", ary_shared_p, 0);') },
+  'string-storage': { 'string.c': after(before(src('string'), 'Init_String', 'static VALUE\nstr_storage_type(VALUE self)\n{\n    if (STR_EMBED_P(self)) return ID2SYM(rb_intern("embedded"));\n    if (STR_SHARED_P(self)) return ID2SYM(rb_intern("shared"));\n    return ID2SYM(rb_intern("heap"));\n}'), '    rb_define_method(rb_cString, "dup", rb_str_dup_m, 0);', 'rb_define_method(rb_cString, "storage_type", str_storage_type, 0);') },
   'hash-sum-values': { 'hash.c': after(before(src('hash'), 'Init_Hash', "static int\nsum_values_i(VALUE key, VALUE value, VALUE arg)\n{\n    VALUE *sum = (VALUE *)arg;\n    *sum = rb_funcall(*sum, '+', 1, value);\n    return ST_CONTINUE;\n}\n\nstatic VALUE\nrb_hash_sum_values(VALUE hash)\n{\n    VALUE sum = INT2FIX(0);\n    rb_hash_foreach(hash, sum_values_i, (VALUE)&sum);\n    return sum;\n}"), '    rb_define_method(rb_cHash, "keys", rb_hash_keys, 0);', 'rb_define_method(rb_cHash, "sum_values", rb_hash_sum_values, 0);') },
   'nil-to-s': { 'object.c': src('object').replace('    return rb_cNilClass_to_s;', '    return rb_str_new_cstr("(nil)");') },
   'immediate': { 'object.c': after(before(src('object'), 'InitVM_Object', 'static VALUE\nrb_obj_immediate_p(VALUE obj)\n{\n    return RBOOL(RB_SPECIAL_CONST_P(obj));\n}'), '    rb_define_method(rb_mKernel, "instance_variable_get", rb_obj_ivar_get, 1);', 'rb_define_method(rb_mKernel, "immediate?", rb_obj_immediate_p, 0);') },
-  'proc-kind': { 'proc.c': after(before(src('proc'), 'Init_Proc', 'static VALUE\nproc_kind(VALUE self)\n{\n    rb_proc_t *proc;\n    GetProcPtr(self, proc);\n    return ID2SYM(rb_intern(proc->header.is_lambda ? "lambda" : "proc"));\n}'), '    rb_define_method(rb_cProc, "lambda?", rb_proc_lambda_p, 0);', 'rb_define_method(rb_cProc, "kind", proc_kind, 0);') },
   'define-method': { 'proc.c': after(before(src('proc'), 'Init_Proc', 'static VALUE\nrb_mod_define_private_method(int argc, VALUE *argv, VALUE mod)\n{\n    const rb_scope_visibility_t scope_visi = {METHOD_VISI_PRIVATE, FALSE};\n    return rb_mod_define_method_with_visibility(argc, argv, mod, &scope_visi);\n}'), '    rb_define_method(rb_cModule, "define_method", rb_mod_define_method, -1);', 'rb_define_method(rb_cModule, "define_private_method", rb_mod_define_private_method, -1);') },
   'module-mixins': {
     'class.c': src('class').replace('\nVALUE\nrb_mod_ancestors(VALUE mod)', '\nVALUE\nrb_mod_mixins(VALUE mod)\n{\n    VALUE p, ary = rb_ary_new();\n\n    for (p = mod; p; p = RCLASS_SUPER(p)) {\n        if (p != RCLASS_ORIGIN(p)) continue;\n        if (BUILTIN_TYPE(p) == T_ICLASS && RB_TYPE_P(METACLASS_OF(p), T_MODULE)) {\n            rb_ary_push(ary, METACLASS_OF(p));\n        }\n    }\n    return ary;\n}\n\nVALUE\nrb_mod_ancestors(VALUE mod)'),
@@ -149,9 +147,9 @@ export const answers = {
   },
   lexer: { 'prism.c': lexFullwidthPlus(srcFile('prism.c')) },
   parser: {
-    'prism.c': lexFullwidthPlus(srcFile('prism.c')).replace(
-      '    node->name = pm_parser_constant_id_token(parser, operator);\n    return node;',
-      '    if (operator->type == PM_TOKEN_PLUS && operator->end - operator->start == 3) {\n        node->name = pm_parser_constant_id_constant(parser, "+", 1);\n    } else {\n        node->name = pm_parser_constant_id_token(parser, operator);\n    }\n    return node;',
+    'prism.c': srcFile('prism.c').replace(
+      '    node->name = pm_parser_constant_id_raw(parser, message->start, parse_operator_symbol_name(message));\n    return node;',
+      '    if (message->end - message->start == 4 && memcmp(message->start, "plus", 4) == 0) {\n        node->name = pm_parser_constant_id_constant(parser, "+", 1);\n    } else {\n        node->name = pm_parser_constant_id_raw(parser, message->start, parse_operator_symbol_name(message));\n    }\n    return node;',
     ),
   },
   'p-compile': {
