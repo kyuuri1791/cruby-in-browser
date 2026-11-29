@@ -2,43 +2,53 @@
   "editable": [
     {
       "name": "version",
-      "label": "version.c"
+      "label": "version.c",
+      "lib": "libruby-version.so"
     },
     {
       "name": "array",
-      "label": "array.c"
+      "label": "array.c",
+      "lib": "libruby-array.so"
     },
     {
       "name": "string",
-      "label": "string.c"
+      "label": "string.c",
+      "lib": "libruby-string.so"
     },
     {
       "name": "numeric",
-      "label": "numeric.c"
+      "label": "numeric.c",
+      "lib": "libruby-numeric.so"
     },
     {
       "name": "hash",
-      "label": "hash.c"
+      "label": "hash.c",
+      "lib": "libruby-hash.so"
     },
     {
       "name": "object",
-      "label": "object.c"
+      "label": "object.c",
+      "lib": "libruby-object.so"
     },
     {
       "name": "range",
-      "label": "range.c"
+      "label": "range.c",
+      "lib": "libruby-range.so"
     },
     {
       "name": "time",
-      "label": "time.c"
+      "label": "time.c",
+      "lib": "libruby-time.so"
     },
     {
       "name": "proc",
-      "label": "proc.c"
+      "label": "proc.c",
+      "lib": "libruby-proc.so"
     },
     {
       "name": "class",
-      "label": "class.c"
+      "label": "class.c",
+      "lib": "libruby-class.so"
     },
     {
       "name": "vm",
@@ -85,7 +95,55 @@
   ],
   "editLibs": [
     {
-      "name": "libruby-edit.so"
+      "name": "libruby-version.so"
+    },
+    {
+      "name": "libruby-array.so"
+    },
+    {
+      "name": "libruby-string.0.so"
+    },
+    {
+      "name": "libruby-string.1.so"
+    },
+    {
+      "name": "libruby-string.2.so"
+    },
+    {
+      "name": "libruby-string.3.so"
+    },
+    {
+      "name": "libruby-string.4.so"
+    },
+    {
+      "name": "libruby-string.5.so"
+    },
+    {
+      "name": "libruby-string.6.so"
+    },
+    {
+      "name": "libruby-string.7.so"
+    },
+    {
+      "name": "libruby-numeric.so"
+    },
+    {
+      "name": "libruby-hash.so"
+    },
+    {
+      "name": "libruby-object.so"
+    },
+    {
+      "name": "libruby-range.so"
+    },
+    {
+      "name": "libruby-time.so"
+    },
+    {
+      "name": "libruby-proc.so"
+    },
+    {
+      "name": "libruby-class.so"
     },
     {
       "name": "libruby-vm.0.so"
@@ -100,6 +158,18 @@
       "name": "libruby-vm.3.so"
     },
     {
+      "name": "libruby-vm.4.so"
+    },
+    {
+      "name": "libruby-vm.5.so"
+    },
+    {
+      "name": "libruby-vm.6.so"
+    },
+    {
+      "name": "libruby-vm.7.so"
+    },
+    {
       "name": "libruby-prism.0.so"
     },
     {
@@ -112,6 +182,18 @@
       "name": "libruby-prism.3.so"
     },
     {
+      "name": "libruby-prism.4.so"
+    },
+    {
+      "name": "libruby-prism.5.so"
+    },
+    {
+      "name": "libruby-prism.6.so"
+    },
+    {
+      "name": "libruby-prism.7.so"
+    },
+    {
       "name": "libruby-compile.0.so"
     },
     {
@@ -122,12 +204,24 @@
     },
     {
       "name": "libruby-compile.3.so"
+    },
+    {
+      "name": "libruby-compile.4.so"
+    },
+    {
+      "name": "libruby-compile.5.so"
+    },
+    {
+      "name": "libruby-compile.6.so"
+    },
+    {
+      "name": "libruby-compile.7.so"
     }
   ],
   "prebuilt": [
     "out/version.o",
     "out/array.o",
-    "out/string.o",
+    "out/string.bc",
     "out/numeric.o",
     "out/hash.o",
     "out/object.o",
@@ -145,5 +239,39 @@
     "libwasi-emulated-signal.so",
     "libwasi-emulated-getpid.so",
     "libwasi-emulated-process-clocks.so"
-  ]
+  ],
+  "splitHashes": {
+    "out/string.bc.0": "3caf81f9666f4088ad85d7d4606e5723f699e9e344618ebef70931b5333bef0d",
+    "out/string.bc.1": "110d3bcb8570ae1ef6d43f145da16eaa26f3ca342007d09282ac4414ab3171ec",
+    "out/string.bc.2": "5f39df48504d89da33e4af2b082f8f17efca7b8425554679de87ab7e6b7eec9e",
+    "out/string.bc.3": "1d057a47b4e175e7b05ff407753100d51949972f693c23b5b5313bbaab2758c0",
+    "out/string.bc.4": "4c8abdb96d850f0bd4d590c75d2aead7c0ce68f9c2998217d44f9314e2062fda",
+    "out/string.bc.5": "7c2a17f43e20b6044c1f14e4026ba1b30cbe473e54b21699f79d6e7f7eae9046",
+    "out/string.bc.6": "547ff80c6bc80e5caefb12562bdfb258117674f96cdc2f401b32dec2dd226712",
+    "out/string.bc.7": "e6be24d58c63955f777ad2b5e78b3fcb5b53b2023f9c9807566f196d24e1f2c6",
+    "out/vm.bc.0": "c7b972b3222213b821c9614cb16ce914aafed49fc0fbb0dc2b0f927953c4698c",
+    "out/vm.bc.1": "599f24d88748fbe5871a86c9ee609035adb46dd3b30042cf003b32dc25dfd624",
+    "out/vm.bc.2": "0adf73026631c31f5d26c2eea4057f74061cfdd7eac373a1c51adb782f161f0e",
+    "out/vm.bc.3": "7744e9013b02280afe357ce91d57a6a84954ad443a3d1870f84639ff71e2d4d8",
+    "out/prism/prism.bc.0": "4e3a8e25c916b2bb2416f38730783514fb36a7d8d4dabd44fbc53244b778863d",
+    "out/compile.bc.0": "78f337cff6ef6021fe6e7b8c34f6cc1bc6fab7413f7f0b5643e5eeefd4a78f26",
+    "out/vm.bc.4": "2baaeb9ab735f8799ed1a797a4ce98bbf6dfea084bc7007591e10616b8de78db",
+    "out/prism/prism.bc.1": "8dace380ad50ed959a8f2327ff0a517a1b71c9b7a694d0ffc18fb1c62c8d4df6",
+    "out/compile.bc.1": "39cb44cfaf3a1d8174f97fd8fb221d96256536de3e14e29dab282aa1f92a9c26",
+    "out/vm.bc.5": "49309aeab5107c0a8f294cbf553ae3a421030f228779e6dd78fbba9eb7ade9e1",
+    "out/compile.bc.2": "4e9353db35ade8a5bbc214dd36ff3a0ae1b38f47af03696a327220aa1491aa37",
+    "out/prism/prism.bc.2": "aa32e9c843c7b0da16e0dbb23828240a7535dc3c68c825268504048b4bcc3842",
+    "out/vm.bc.6": "777ff094fd5f271045045f3c9093279256609e1872d2650fe7445d8bad2b0903",
+    "out/compile.bc.3": "9704b866b1d1cd9f2ca200e77442559cb3815b6bb2879931b60d14ef77b945f6",
+    "out/prism/prism.bc.3": "2b135a1f9c4110f3eee8fa5a3c06e403a073b575614bddcfac1f6c4dcacedd30",
+    "out/vm.bc.7": "6b3c4b96a9b256430bdeb8772984c5409b135b2102e24fcfb571557d547bce3c",
+    "out/prism/prism.bc.4": "708ea2730b7eed112c43942fc129503cd7ef062fce99d4e80df32ea00ef35ceb",
+    "out/compile.bc.4": "0a37a04d381688e2bd7dce32dd57ba6c94015aa8c1795f67949fb1d28cd03fd4",
+    "out/prism/prism.bc.5": "6be8951588bb8fb3bb0d1863fd352912b99b95f4f0e0955c24546bdfa23ac034",
+    "out/compile.bc.5": "0b103fbcf4bf144be467c44468836aff7cec03306125190dbf79dd992387d044",
+    "out/prism/prism.bc.6": "9bbc171bfa72d0c23241d75d51831f5f41f2ed7da790109bd97e75025fbcb050",
+    "out/prism/prism.bc.7": "d4d307ca7b0f0a8338b70f664c9a1e3f03849e9c7569ae04a362e4b959380b0f",
+    "out/compile.bc.6": "215b53144a9def0bf95007206a15ae62fd303b82f26d07c8e66c7757842ab983",
+    "out/compile.bc.7": "38f991de46deb097fd531a4077a74840b57df3f89a4bebaf25bff871c5b9e5dd"
+  }
 }

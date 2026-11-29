@@ -26,10 +26,12 @@ import './gz-fetch.mjs?v=2'; // ライブラリより先に読み込む（gzip �
 import * as wasiShim from './vendor/browser_wasi_shim/index.js';
 import { WASI, OpenFile, File, Directory, ConsoleStdout, PreopenDirectory } from './vendor/browser_wasi_shim/index.js';
 import { link } from './dylink.mjs?v=11';
-import { make } from './make.mjs?v=13';
-import { createCommands, headerFilter, readFile as readFileIn } from './toolchain.mjs?v=14';
+import { make } from './make.mjs?v=14';
+import { createCommands, headerFilter, readFile as readFileIn } from './toolchain.mjs?v=15';
 
 const ASSETS = new URL('./assets/', import.meta.url);
+const CLANG_DIR = new URL('./vendor/yowasp-clang/', import.meta.url);
+const CLANG_WASMS = ['llvm.core.wasm', 'llvm.core2.wasm', 'llvm.core3.wasm', 'llvm.core4.wasm'];
 const MAX_OUTPUT_LINES = 2000;
 
 const fetchOk = (path) =>
@@ -102,12 +104,14 @@ const vfs = new Map();
 let clock = 1;
 const now = () => ++clock;
 const lastSource = new Map(); // name -> 前回の内容（null は元のソース）
+const splitHashes = {}; // out/<name>.bc.<idx> -> 配信済みパートの SHA-256（変更がないパートの後段を飛ばす）
 let isHeader = () => false; // コンパイラに渡すヘッダを選ぶ（toolchain.mjs の headerFilter）
 let vfsReady;
 
 function initVfs() {
   return (vfsReady ??= (async () => {
     const [manifest, headers] = await Promise.all([loadManifest(), loadHeaders()]);
+    if (manifest.splitHashes) Object.assign(splitHashes, manifest.splitHashes);
     for (const [p, text] of Object.entries(headers.files)) vfs.set(p, { mtime: 0, data: text });
     isHeader = headerFilter(headers.deps);
     const prebuilt = (path, url) => vfs.set(path, { mtime: 0, load: () => fetchOk(url).then((r) => r.arrayBuffer()).then((b) => new Uint8Array(b)), prebuilt: url });
@@ -159,27 +163,57 @@ function syncSources(manifest, sources) {
 
 // ---- レシピのコマンド（clang と wasm-opt。toolchain.mjs） ----
 // ---- clang と wasm-opt を動かす Worker（make -j で同時に動かす数だけ作る。tool-worker.mjs） ----
+// clang の WebAssembly.Module とリソース tar を 1 回だけコンパイル・取得して全 tool-worker で共有する
+let clangAssetsPromise;
+function loadClangAssets() {
+  if (!clangAssetsPromise) {
+    const p = (async () => {
+      const [mods, tarBuf] = await Promise.all([
+        Promise.all(CLANG_WASMS.map(async (name) => {
+          const res = await fetch(new URL(name, CLANG_DIR));
+          if (!res.ok) throw new Error(`failed to fetch ${name} (${res.status})`);
+          const mod = WebAssembly.compileStreaming
+            ? await WebAssembly.compileStreaming(res)
+            : await WebAssembly.compile(await res.arrayBuffer());
+          return [name, mod];
+        })),
+        fetch(new URL('llvm-resources.tar', CLANG_DIR)).then((r) => {
+          if (!r.ok) throw new Error(`failed to fetch llvm-resources.tar (${r.status})`);
+          return r.arrayBuffer();
+        }),
+      ]);
+      return { wasmModules: Object.fromEntries(mods), resourcesTar: new Uint8Array(tarBuf) };
+    })();
+    clangAssetsPromise = p;
+    p.catch(() => { clangAssetsPromise = null; });
+  }
+  return clangAssetsPromise;
+}
+
 const TOOL_WORKERS = 4;
 const toolWorkers = []; // { worker, busy, calls }
 const toolWaiting = [];
 let toolSeq = 0;
 // 空いている Worker を借りる（借りた時点で使用中にする。同時に呼ばれても同じ Worker を渡さない）
-function borrowWorker() {
+async function borrowWorker() {
   let w = toolWorkers.find((x) => !x.busy);
   if (!w && toolWorkers.length < TOOL_WORKERS) {
-    w = { worker: new Worker(new URL('./tool-worker.mjs?v=2', import.meta.url), { type: 'module' }), busy: false, calls: new Map() };
+    w = { worker: new Worker(new URL('./tool-worker.mjs?v=3', import.meta.url), { type: 'module' }), busy: true, calls: new Map() };
     w.worker.onmessage = ({ data }) => w.calls.get(data.id)?.(data);
     toolWorkers.push(w);
+    const assets = await loadClangAssets().catch(() => null);
+    if (assets) w.worker.postMessage({ id: 0, tool: 'init', ...assets });
+    return w;
   }
   if (w) {
     w.busy = true;
     clearTimeout(w.idleTimer);
-    return Promise.resolve(w);
+    return w;
   }
   return new Promise((r) => toolWaiting.push(r));
 }
-// 使われない Worker は止めてメモリを返す（clang は 1 つで数百 MB 使う）。1 つだけは残して、次の make を速くする
-const TOOL_IDLE_MS = 60_000;
+// 使われない Worker は止めてメモリを返す。1 つだけは残して、次の make を速くする
+const TOOL_IDLE_MS = 300_000;
 function giveBack(w) {
   const next = toolWaiting.shift();
   if (next) {
@@ -225,6 +259,7 @@ const COMMANDS = createCommands({
   isHeader: (p, argv) => isHeader(p, argv),
   wasi: wasiShim,
   loadTool: (name) => compileUrl(`${name}.wasm`),
+  splitHashes,
 });
 
 // ---- 実行 ----
@@ -238,7 +273,13 @@ async function run({ id, sources = {}, makefile, files = {}, make: doMake = fals
   if (doMake) {
     const ok = await make({
       makefile,
-      fs: { mtime: (p) => vfs.get(p)?.mtime },
+      fs: {
+        mtime: (p) => vfs.get(p)?.mtime,
+        contentMtime: (p) => {
+          const f = vfs.get(p);
+          return f ? (f.contentMtime ?? f.mtime) : undefined;
+        },
+      },
       echo: (text) => post({ type: 'cmd', text }),
       error: out.stderr,
       exec: async (argv) => {
@@ -329,8 +370,9 @@ self.onmessage = async ({ data }) => {
   if (data.type === 'warmup') {
     // 最初の実行を速くするため、先に素材を読み込んでおく（失敗したら、実行のときにエラーを出す）
     const m = await loadManifest().catch(() => null);
-    if (m) await Promise.all([initVfs(), loadRubyFs(), compileUrl('ruby.wasm'), ...m.libs.map((l) => compileUrl(`lib/${l}`)), ...m.editLibs.map(({ name }) => compileUrl(name))]).catch(() => {});
-    // 最初の make を速くするため、clang を動かす Worker を 1 つ作って clang を読み込んでおく（残りは make のときに作る）
+    if (m) await Promise.all([initVfs(), loadRubyFs(), compileUrl('ruby.wasm'), compileUrl('llvm-split.wasm'), ...m.libs.map((l) => compileUrl(`lib/${l}`)), ...m.editLibs.map(({ name }) => compileUrl(name))]).catch(() => {});
+    // 最初の make を速くするため、clang の wasm をコンパイルして共有キャッシュに載せ、Worker を 1 つ温めておく
+    await loadClangAssets().catch(() => {});
     await callTool({ tool: 'warmup' }).catch(() => {});
     return;
   }

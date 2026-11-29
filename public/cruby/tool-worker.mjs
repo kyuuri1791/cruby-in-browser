@@ -1,14 +1,43 @@
 // clang（YoWASP Clang）と wasm-opt（Binaryen.js）を動かすだけの Worker。
 // worker.mjs が make -j の数だけ作り、レシピのコマンドを同時に実行する。
-//   受け取る: { id, tool: 'clang', argv, tree }      tree はコンパイラに見せるファイル
-//             { id, tool: 'warmup' }                 clang を読み込んでおく
+//   受け取る: { id: 0, tool: 'init', wasmModules, resourcesTar }  コンパイル済み wasm と tar を受け取る
+//             { id, tool: 'clang', argv, tree }      tree はコンパイラに見せるファイル
+//             { id, tool: 'warmup' }                 clang と binaryen を読み込んでおく
 //             { id, tool: 'wasm-opt', argv, data }   data は入力の wasm
 //   返す:     { id, type: 'stdout' | 'stderr', bytes }（clang の出力）
 //             { id, type: 'done', files }            clang: -o の出力だけを入れた木（{ out: { 'vm.o': Uint8Array } }）
 //             { id, type: 'done', result }           wasm-opt: { code, data, error }
 //             { id, type: 'error', code, message }
 import './gz-fetch.mjs?v=2';
-import { optimizeWasm } from './toolchain.mjs?v=14';
+import { optimizeWasm } from './toolchain.mjs?v=15';
+
+// worker.mjs から渡されたコンパイル済み WebAssembly.Module と llvm-resources.tar を使い回す。
+// 2 つ目以降の Worker で 105MB の llvm.core.wasm を再ダウンロード・再コンパイルしないようにするため。
+let cachedModules = null;
+let cachedTar = null;
+const fetchPrev = globalThis.fetch;
+globalThis.fetch = async (input, init) => {
+  const url = new URL(input instanceof Request ? input.url : input, self.location.href);
+  const name = url.pathname.split('/').at(-1);
+  if (url.pathname.includes('/vendor/yowasp-clang/')) {
+    if (cachedModules?.[name]) {
+      return new Response(new Uint8Array(0), { headers: { 'Content-Type': 'application/wasm', 'X-Cached-Wasm': name } });
+    }
+    if (name === 'llvm-resources.tar' && cachedTar) {
+      return new Response(cachedTar, { headers: { 'Content-Type': 'application/octet-stream' } });
+    }
+  }
+  return fetchPrev(input, init);
+};
+if (WebAssembly.compileStreaming) {
+  const compileStreamingPrev = WebAssembly.compileStreaming.bind(WebAssembly);
+  WebAssembly.compileStreaming = async (source) => {
+    const res = await source;
+    const name = res?.headers?.get('X-Cached-Wasm');
+    if (name && cachedModules?.[name]) return cachedModules[name];
+    return compileStreamingPrev(res);
+  };
+}
 
 const getIn = (tree, path) => path.split('/').reduce((d, p) => (d && typeof d === 'object' && !(d instanceof Uint8Array) ? d[p] : undefined), tree);
 
@@ -20,11 +49,19 @@ const loadBinaryen = () => (binaryenP ??= import('./vendor/binaryen/index.js').t
 
 self.onmessage = async ({ data: msg }) => {
   const { id, tool, argv } = msg;
+  if (tool === 'init') {
+    cachedModules = msg.wasmModules;
+    cachedTar = msg.resourcesTar;
+    return;
+  }
   const send = (type, rest = {}, transfer = []) => self.postMessage({ id, type, ...rest }, transfer);
   try {
     if (tool === 'warmup') {
-      // clang の wasm を読み込んでコンパイルしておく（最初の make を速くする）
-      await (await loadClang())(['clang', '--version'], {}, { stdout: () => {}, stderr: () => {} }).catch(() => {});
+      // clang のリソース展開と binaryen の読み込みを先に済ませておく（最初の make を速くする）
+      await Promise.all([
+        loadClang().then((run) => run(null)).catch(() => {}),
+        loadBinaryen().catch(() => {}),
+      ]);
       send('done');
       return;
     }

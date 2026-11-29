@@ -278,6 +278,8 @@ export async function make({ makefile, goals = [], fs, exec, echo, error }) {
     return done.get(target);
   }
 
+  const contentMtime = (p) => (fs.contentMtime ? fs.contentMtime(p) : fs.mtime(p));
+
   async function build(target, parent) {
     const p = plan(target);
     if (!p) {
@@ -294,13 +296,17 @@ export async function make({ makefile, goals = [], fs, exec, echo, error }) {
       mk.phony.has(target) ||
       mine === undefined ||
       rebuiltPrereq ||
-      p.prereqs.some((q) => (fs.mtime(q) ?? -Infinity) > mine);
+      p.prereqs.some((q) => (contentMtime(q) ?? -Infinity) > mine);
     if (!needs || !p.recipeRule || p.recipeRule.recipe.length === 0) return needs && !p.recipeRule ? rebuiltPrereq : false;
     // ターゲットが複数のパターンルールは、1 回のレシピで全てのターゲットを作る（GNU make と同じ）
+    // 内容が変わらず contentMtime が更新されなかったターゲットは再ビルド扱いしない（llvm-split の変更パートのみ後段を実行）
     if (p.viaPattern && p.recipeRule.targets.length > 1) {
       const key = `${p.recipeRule.line}\0${p.stem}`;
+      const prevContent = contentMtime(target);
       if (!groupRuns.has(key)) groupRuns.set(key, runRecipe(target, p));
-      return groupRuns.get(key);
+      await groupRuns.get(key);
+      const nextContent = contentMtime(target);
+      return nextContent !== undefined && nextContent !== prevContent && nextContent > 0;
     }
     return runRecipe(target, p);
   }

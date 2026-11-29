@@ -85,13 +85,13 @@ await h.click('bin/rspec');
 out = await h.out();
 r.expect('make で wasm-ld の「not yet stable」の警告が出ない', !out.includes('not yet stable'), out);
 r.expect(`array: spec が通る (${Date.now() - t}ms)`, out.includes('$ bin/rspec spec/28_spec.rb') && out.includes('3 examples, 0 failures') && out.includes('  #shared?'), out);
-await h.open('libruby-edit.so');
+await h.open('libruby-array.so');
 info = await page.$eval('.binary-info', (e) => e.innerText);
-r.expect('libruby-edit.so の情報', /^WebAssembly 共有ライブラリ・[\d,]+ バイト$/.test(info.trim()), info);
+r.expect('libruby-array.so の情報', /^WebAssembly 共有ライブラリ・[\d,]+ バイト$/.test(info.trim()), info);
 await h.open('array.o');
 info = await page.$eval('.binary-info', (e) => e.innerText);
 r.expect('array.o の情報', /^オブジェクトファイル・[\d,]+ バイト$/.test(info.trim()), info);
-r.expect('make がレシピのコマンドを実行している', /^clang .* -c ruby\/array\.c -o out\/array\.o$/m.test(out) && /^clang .* -shared .* out\/version\.o out\/array\.o .* -o out\/libruby-edit\.so$/m.test(out) && out.includes('wasm-opt --asyncify --pass-arg=asyncify-import-globals -g out/libruby-edit.so -o out/libruby-edit.so'), out);
+r.expect('make がレシピのコマンドを実行している', /^clang .* -c ruby\/array\.c -o out\/array\.o$/m.test(out) && /^clang .* -shared .* out\/array\.o -o out\/libruby-array\.so$/m.test(out) && out.includes('wasm-opt --asyncify --pass-arg=asyncify-import-globals -g out/libruby-array.so -o out/libruby-array.so'), out);
 r.expect('前の実行の出力も残っている（追記型）', out.split('\n').filter((l) => l.startsWith('$ ')).length >= 2, out);
 r.expect('出力の欄の外に文字を出さない（課題チェックの後）', !(await termHeadText()).match(/終了|失敗|クリア|make が/), await termHeadText());
 await page.screenshot({ path: SHOTS + 'array-done.png' });
@@ -172,7 +172,7 @@ r.expect('main.rb のエラー行へ移動する', (await page.$eval('.wb-file',
 
 // 10. Makefile
 await h.open('Makefile');
-r.expect('Makefile を開ける', (await page.$eval('.cm-content', (e) => e.innerText)).includes('libruby-edit.so: $(OBJS)'));
+r.expect('Makefile を開ける', (await page.$eval('.cm-content', (e) => e.innerText)).includes('CC = clang'));
 await page.focus('.cm-content');
 await page.keyboard.down('Control'); await page.keyboard.press('End'); await page.keyboard.up('Control');
 await page.keyboard.type('\n');

@@ -4,19 +4,19 @@
 //   dir        … ブラウザの中で置くフォルダ（省略時は ruby。build は Ruby のビルドで生成されたファイル）
 //   name は out/ の下の名前で、ruby/ の下のパスから .c を除いたもの（prism/prism.c なら prism/prism）
 export const EDITABLE = [
-  { name: 'version', label: 'version.c' },
-  { name: 'array', label: 'array.c' },
-  { name: 'string', label: 'string.c' },
-  { name: 'numeric', label: 'numeric.c' },
-  { name: 'hash', label: 'hash.c' },
-  { name: 'object', label: 'object.c' },
-  { name: 'range', label: 'range.c' },
-  { name: 'time', label: 'time.c' },
-  { name: 'proc', label: 'proc.c' },
-  { name: 'class', label: 'class.c' },
+  { name: 'version', label: 'version.c', lib: 'libruby-version.so' },
+  { name: 'array', label: 'array.c', lib: 'libruby-array.so' },
+  { name: 'string', label: 'string.c', lib: 'libruby-string.so' },
+  { name: 'numeric', label: 'numeric.c', lib: 'libruby-numeric.so' },
+  { name: 'hash', label: 'hash.c', lib: 'libruby-hash.so' },
+  { name: 'object', label: 'object.c', lib: 'libruby-object.so' },
+  { name: 'range', label: 'range.c', lib: 'libruby-range.so' },
+  { name: 'time', label: 'time.c', lib: 'libruby-time.so' },
+  { name: 'proc', label: 'proc.c', lib: 'libruby-proc.so' },
+  { name: 'class', label: 'class.c', lib: 'libruby-class.so' },
   // VM は別の共有ライブラリにする（asyncify に最適化をかけないと、Ruby の実行全体が遅くなるため）
   { name: 'vm', label: 'vm.c', lib: 'libruby-vm.so' },
-  // vm.c が #include している .c。単独ではコンパイルせず、書き換えると vm.o を作り直す
+  // vm.c が #include している .c。単独ではコンパイルせず、書き換えると vm.bc を作り直す
   { name: 'vm_eval', label: 'vm_eval.c', includedBy: 'vm' },
   { name: 'vm_method', label: 'vm_method.c', includedBy: 'vm' },
   { name: 'vm_insnhelper', label: 'vm_insnhelper.c', includedBy: 'vm' },
@@ -55,17 +55,22 @@ export const INCLUDE_DIRS = ['.', '.ext/include/wasm32-wasi', '.ext/include', '.
 export const LIBS = ['libc.so', 'libwasi-emulated-mman.so', 'libwasi-emulated-signal.so', 'libwasi-emulated-getpid.so', 'libwasi-emulated-process-clocks.so'];
 
 // 編集できるファイルをまとめる共有ライブラリ。optimize は asyncify のあとに -O1 をかけるか
-//   libruby-edit.so … 最適化なし（-O1 をかけるとリンクが数倍遅くなり、実行速度はほぼ変わらない）
-//   libruby-vm.so   … 最適化あり（VM は最適化しないと実行全体が約 1.6 倍遅くなり、rspec がスタックあふれで落ちる）
-// split は、ソースを最適化済みの bitcode にしてから llvm-split で分ける数。分けたものは別々の共有ライブラリ
-// （libruby-vm.0.so …）にして、機械語の生成と asyncify を並列に行う。
-// vm.c は vm_insnhelper.c なども #include した大きな 1 ファイルで、コンパイルの半分以上が機械語の生成のため。
+//   個別のファイル（version.c・array.c 等）は 1 ファイル 1 .so・-O0 でコンパイルし、編集時のリンクと asyncify を最小化する
+//   VM・パーサ・コンパイラは未最適化の bitcode を llvm-split で 8 分割してから、並列（かつ変更パートのみ）で -O1 と asyncify をかける
 export const EDIT_LIBS = [
-  { name: 'libruby-edit.so', optimize: false },
-  { name: 'libruby-vm.so', optimize: true, split: 4 },
-  // パーサとコンパイラも大きく、最適化しないと rspec などの読み込みが遅くなる
-  { name: 'libruby-prism.so', optimize: true, split: 4 },
-  { name: 'libruby-compile.so', optimize: true, split: 4 },
+  { name: 'libruby-version.so', optimize: false },
+  { name: 'libruby-array.so', optimize: false },
+  { name: 'libruby-string.so', optimize: false, split: 8 },
+  { name: 'libruby-numeric.so', optimize: false },
+  { name: 'libruby-hash.so', optimize: false },
+  { name: 'libruby-object.so', optimize: false },
+  { name: 'libruby-range.so', optimize: false },
+  { name: 'libruby-time.so', optimize: false },
+  { name: 'libruby-proc.so', optimize: false },
+  { name: 'libruby-class.so', optimize: false },
+  { name: 'libruby-vm.so', optimize: true, split: 8, preOptimize: true },
+  { name: 'libruby-prism.so', optimize: true, split: 8 },
+  { name: 'libruby-compile.so', optimize: true, split: 8 },
 ];
 /** make の並列実行の数（Makefile の MAKEFLAGS） */
 export const JOBS = 4;

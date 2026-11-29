@@ -88,7 +88,12 @@ export function optimizeWasm(binaryen, argv, data) {
   }
 }
 
-export function createCommands({ runClang, binaryen, runWasmOpt, fs, now, isHeader, wasi, loadTool }) {
+const sha256Hex = async (bytes) => {
+  const digest = await globalThis.crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+};
+
+export function createCommands({ runClang, binaryen, runWasmOpt, fs, now, isHeader, wasi, loadTool, splitHashes }) {
   async function clang(argv, out) {
     // コンパイラに見せるファイル: ヘッダと、引数に出てくるファイル
     const tree = {};
@@ -174,7 +179,19 @@ export function createCommands({ runClang, binaryen, runWasmOpt, fs, now, isHead
     }
     const base = prefix.split('/').at(-1);
     for (const [name, f] of dirOf(prefix)) {
-      if (name.startsWith(base) && f instanceof File) fs.set(prefix.slice(0, prefix.length - base.length) + name, { mtime: now(), data: f.data });
+      if (name.startsWith(base) && f instanceof File) {
+        const outPath = prefix.slice(0, prefix.length - base.length) + name;
+        const hash = await sha256Hex(f.data);
+        const prev = fs.get(outPath);
+        const prevHash = prev?.hash ?? splitHashes?.[outPath];
+        const t = now();
+        if (prevHash && prevHash === hash) {
+          const prevContent = prev ? (prev.contentMtime ?? prev.mtime) : 0;
+          fs.set(outPath, { mtime: t, contentMtime: prevContent, data: f.data, hash });
+        } else {
+          fs.set(outPath, { mtime: t, contentMtime: t, data: f.data, hash });
+        }
+      }
     }
     return code;
   }
