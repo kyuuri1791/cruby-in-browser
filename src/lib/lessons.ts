@@ -151,7 +151,7 @@ p 1 + 2`),
       {
         title: "Advent of Prism: Part 0 - Introduction（Kevin Newton）",
         url: "https://kddnewton.com/2023/11/30/advent-of-prism-part-0.html",
-        note: "現在の CRuby の標準パーサ Prism の設計と、字句解析・構文解析の役割分担の入門記事です。",
+        note: "現在の CRuby の標準パーサ Prism を読む連載の導入で、Prism の目的と連載の全体像がわかります。",
       },
       {
         title: "Prism（Kevin Newton）",
@@ -318,7 +318,7 @@ p [2].size`),
       {
         title: "Prism（Kevin Newton）",
         url: "https://kddnewton.com/2024/01/23/prism.html",
-        note: "Prism の AST が CRuby の `prism_compile.c` によって YARV 命令列へ変換される流れが載っています。",
+        note: "Prism のノードが、CRuby のコンパイラで扱いやすいように設計されている点が載っています。",
       },
       {
         title: "Advent of Prism: Part 1 - Literals（Kevin Newton）",
@@ -478,7 +478,7 @@ p 1.send(:+, 2)`),
       {
         title: "Advent of YARV: Part 6 - Calling methods (1)（Kevin Newton）",
         url: "https://kddnewton.com/2022/12/06/advent-of-yarv-part-6.html",
-        note: "YARV がメソッド呼び出し命令から C 関数（CFUNC）を呼び出すまでの流れを解説しています。",
+        note: "メソッド探索・可視性のチェック・フレームの積み方など、YARV がメソッドを呼び出す流れを解説しています。",
       },
       {
         title: "(3) 演習：メソッドの追加（Ruby Hack Challenge）",
@@ -577,7 +577,7 @@ lex "1 if x"`),
       {
         title: "Prism（Kevin Newton）",
         url: "https://kddnewton.com/2024/01/23/prism.html",
-        note: "Prism の字句解析における状態管理と予約語検索の概要が載っています。",
+        note: "Prism の全体像（設計の方針やノードの作り）の解説です。",
       },
     ],
     task: [
@@ -624,7 +624,7 @@ end`),
     slug: "numeric-suffix",
     title: "数値リテラル",
     body: [
-      p("1. `main.rb` に次のコードを書いて実行します。サフィックスの付いた数値リテラルがどのようなトークンになるか確認します。"),
+      p("1. `main.rb` に次のコードを書いて実行します。区切りの `_`・基数の接頭辞・サフィックスの付いた数値リテラルが、それぞれどのようなトークンになるか確認します。"),
       rb(`
 p Ruby::Prism.lex("1_000 0x10 3r 2i").value.map { |t, _| t.type }`),
       p("2. 多くの 10 進整数リテラルは、字句解析の途中で {{prism.c:8247|value = value * 10 + (uint64_t) (c - '0');}} が 1 桁ずつ数値に変換しています。この行を `value = value * 10;` に書き換えて次のコードを実行します。"),
@@ -634,7 +634,7 @@ p 1_2
 p 0x12
 p 12.5
 p 12345678901234567890`),
-      note("上の 5 つのうちどれが 0 になり、どれが変わらなかったでしょうか？"),
+      note("上の 5 つのうち、どれの値が変わり、どれが変わらなかったでしょうか？"),
     ],
     refs: [
       {
@@ -853,7 +853,7 @@ p 1 + 2`),
       {
         title: "Prism（Kevin Newton）",
         url: "https://kddnewton.com/2024/01/23/prism.html",
-        note: "AST から YARV バイトコードを生成するコンパイラの役割を概観できます。",
+        note: "Prism のノードが、CRuby のコンパイラで扱いやすいように設計されている点が載っています。",
       },
       {
         title: "Advent of Prism: Part 13 - Calls (part 1)（Kevin Newton）",
@@ -931,8 +931,8 @@ end`),
 puts RubyVM::InstructionSequence.compile("x = 1; x ? :true : :false").disasm
 puts RubyVM::InstructionSequence.compile("x = 1; !x ? :true : :false").disasm
 puts RubyVM::InstructionSequence.compile("x = 1; x.nil? ? :nil : :not_nil").disasm`),
-      p("2. 条件分岐の命令は `pm_compile_branch_condition` が生成しており、末尾の {{prism_compile.c:1114|PUSH_INSNL(ret, location, branchunless, else_label);}} で `branchunless` を出力しています。同じ関数の `switch` 文を読み、`&&` や `||` や `!` がどのように分岐命令へ変換されているか確認します。"),
-      note("`!x` の条件分岐では `opt_not` 命令が出ずに、分岐命令そのものが切り替わっています。なぜそんな最適化ができるのでしょうか？"),
+      p("2. 条件分岐の命令は `pm_compile_branch_condition` が生成しており、末尾の {{prism_compile.c:1114|PUSH_INSNL(ret, location, branchunless, else_label);}} で `branchunless` を出力しています。同じ関数の `switch` 文を読み、`&&` や `||` やリテラルがどのように分岐命令へ変換されているか確認します。"),
+      note("`!x` や `x.nil?` は、この `switch` 文のどの `case` にも当たりません。手順 1 の命令列で、これらの条件がどう分岐命令につながっているか見比べてみてください。"),
     ],
     refs: [
       {
@@ -948,7 +948,7 @@ puts RubyVM::InstructionSequence.compile("x = 1; x.nil? ? :nil : :not_nil").disa
       {
         title: "YARV Maniacs 【第 9 回】 特化命令（るびま）",
         url: "https://magazine.rubyist.net/articles/0017/0017-YarvManiacs.html",
-        note: "`opt_nil_p` などの特化命令と、`nil?` が再定義されたときの扱いについての参考になります。",
+        note: "特化命令が、メソッドが再定義されていないかを確かめてから速い経路を通る仕組みの解説です（`opt_nil_p` が入る前の 2006 年の記事です）。",
       },
     ],
     task: [
@@ -1674,7 +1674,7 @@ p 1 + 2
       {
         title: "Advent of YARV: Part 6 - Calling methods (1)（Kevin Newton）",
         url: "https://kddnewton.com/2022/12/06/advent-of-yarv-part-6.html",
-        note: "`opt_send_without_block`・`calldata`（インラインキャッシュ）・メソッドディスパッチの全体像を解説しています。",
+        note: "`calldata`（呼び出しの情報とキャッシュ）やメソッドの種別など、メソッドディスパッチの全体像を解説しています。",
       },
       {
         title: "Advent of YARV: Part 7 - Calling methods (2)（Kevin Newton）",
@@ -1684,7 +1684,7 @@ p 1 + 2
       {
         title: "YARV Maniacs 【第 6 回】 YARV 命令セット (3) メソッドディスパッチ（るびま）",
         url: "https://magazine.rubyist.net/articles/0012/0012-YarvManiacs.html",
-        note: "ISEQ メソッドと CFUNC メソッドのディスパッチの違いを日本語で学べます。",
+        note: "メソッド探索や可視性のチェックなど、メソッドディスパッチの流れを日本語で学べます（2006 年の記事です）。",
       },
     ],
     task: [
@@ -1812,7 +1812,7 @@ p o.hello`),
         url: "https://docs.ruby-lang.org/ja/latest/method/Module/i/prepend.html",
       },
       {
-        title: "第 4 章「クラス」（Ruby ソースコード完全解説）",
+        title: "第 4 章「クラスとモジュール」（Ruby ソースコード完全解説）",
         url: "https://i.loveruby.net/ja/rhg/book/class.html",
         note: "Ruby 1.8 時代（`prepend` 導入前）の解説ですが、`T_ICLASS` でモジュールを継承チェーンに組み込む発想の基礎が学べます。",
       },
@@ -1934,7 +1934,7 @@ begin; Object.new.qux; rescue NoMethodError => e; p e; end`),
       {
         title: "Advent of YARV: Part 6 - Calling methods (1)（Kevin Newton）",
         url: "https://kddnewton.com/2022/12/06/advent-of-yarv-part-6.html",
-        note: "メソッド探索失敗や可視性チェックから `vm_call_method_missing` へ至る経路を解説しています。",
+        note: "メソッドが見つからないときに `method_missing` を探す流れや、可視性のチェックに触れています。",
       },
       {
         title: "YARV Maniacs 【第 6 回】 YARV 命令セット (3) メソッドディスパッチ（るびま）",
@@ -2010,7 +2010,7 @@ s1 = R.new(true)
 s2 = R.new(false)
 3.times { s1.a }
 [s1, s2, s1, s2].each { |r| r.a }`),
-      note("同じクラス `R` のインスタンスなのに、`[s1, s2, s1, s2]` で毎回キャッシュミスが起きたのはなぜでしょうか？"),
+      note("同じクラス `R` のインスタンスなのに、`[s1, s2, s1, s2]` でキャッシュミスが何度も起きたのはなぜでしょうか？"),
     ],
     refs: [
       {
@@ -2432,7 +2432,7 @@ p((lambda { |a, b| [a, b] }.call([1, 2]) rescue $!))`),
       {
         title: "Advent of YARV: Part 17 - Method parameters（Kevin Newton）",
         url: "https://kddnewton.com/2022/12/17/advent-of-yarv-part-17.html",
-        note: "ISEQ のパラメータ情報（`lead_num`・`ambiguous_param0` 等）がどう格納・解釈されるかの解説です。",
+        note: "必須・オプションなど引数の種類ごとに、ISEQ での表し方と渡し方を解説しています。",
       },
     ],
     task: [
@@ -2536,9 +2536,9 @@ s2 << "!"`),
         note: "現代の CRuby で短い文字列がサイズ可変スロットへ直接埋め込まれる仕組み（VWA）の提案チケットです。",
       },
       {
-        title: "Feature #22186（Ruby Issue Tracking System）",
+        title: "Feature #22186: Increase the embeddable size limit for substrings created by str_subseq()（Ruby Issue Tracking System）",
         url: "https://bugs.ruby-lang.org/issues/22186",
-        note: "`string.c` の `STR_COPY_MAX_EMBED_SIZE` でも参照されている、複製時に埋め込みコピーと共有を切り替える境界の議論です。",
+        note: "`string.c` の `STR_COPY_MAX_EMBED_SIZE` のコメントで参照されている、部分文字列をコピーするか共有するかの境界の議論です。",
       },
     ],
     task: [
@@ -2624,7 +2624,7 @@ large[10..400]`),
       {
         title: "Feature #18239: Variable Width Allocation（Ruby Issue Tracking System）",
         url: "https://bugs.ruby-lang.org/issues/18239",
-        note: "小さい `RArray` がオブジェクトスロットへ直接埋め込まれる仕組みの背景がわかります。",
+        note: "文字列向けの Variable Width Allocation の提案です。配列も同じ仕組みで、小さいものはオブジェクトのスロットに埋め込まれます。",
       },
       {
         title: "第 2 章「オブジェクト」（Ruby ソースコード完全解説）",
@@ -2869,7 +2869,7 @@ end
 
 c = C.new
 TracePoint.new(:call, :c_call) { |tp| p [tp.event, tp.method_id] }.enable { c.x; c.y }`),
-      note("`c.x` は `:call` にも `:c_call` にも現れませんでした。`attr_reader` が通常のメソッド定義より高速に動く理由は何でしょうか？"),
+      note("`c.x` と `c.y` で、出たイベントの種類はどう違ったでしょうか？`attr_reader` のメソッドが、`def` で書いたメソッドのように Ruby のフレームを積まずに済むのはなぜか考えてみてください。"),
     ],
     refs: [
       {
