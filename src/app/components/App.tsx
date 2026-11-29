@@ -98,6 +98,7 @@ export default function App({ lessons, initialSlug }: { lessons: Lesson[]; initi
                 const kicker = [part, section].filter(Boolean).join(" / ");
                 return kicker && index > 0 && index < lessons.length - 1 ? <div className="lesson-kicker">{kicker}</div> : null;
               })()}
+              {lesson.intro && <p className="lesson-intro"><Inline text={lesson.intro} onLocate={locate} /></p>}
               <h1>{lesson.title}</h1>
               {lesson.body && <LessonBody blocks={lesson.body} copyable onLocate={locate} />}
               {lesson.refs && (

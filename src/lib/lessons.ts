@@ -21,6 +21,8 @@ export type Lesson = {
   part?: string;
   /** 目次で、部の中をさらに分ける節の見出し（節の最初の章にだけ書く） */
   section?: string;
+  /** 部や節に入るときの導入文（部・節見出しの下、章タイトルの上に出す） */
+  intro?: string;
   body?: Block[];
   /** 参考文献。手順の後、課題の上に並べる */
   refs?: Ref[];
@@ -54,15 +56,15 @@ export const lessons: Lesson[] = [
     body: [
       p("CRuby の C ソースコードを書き換え、ブラウザ上でビルドして動かせるハンズオン環境です。"),
       list(
-        "エクスプローラーの `ruby/` と `build/` にある C ファイルを編集します",
+        "エクスプローラーのC ファイル(`ruby/`, `build/` 配下)を編集します",
         "`make` でビルドし、`./ruby main.rb` で実行します。`bin/rspec spec/…` で現在の課題の spec を実行できます",
-        "章ごとに独立して取り組めます。前の章の変更が残っているときは、右上の「すべて戻す」から素の CRuby に戻してください",
+        "前の章などの変更が残っているときは、右上の「元に戻す」「すべて戻す」から最初の状態に戻せます",
       ),
-      p("このサイトは「手を動かして観察し、課題と RSpec で確かめること」に特化しています。体系的な解説は各章の参考文献に委ねているので、手順で気になった点が出てきたら、参考文献を読みながら課題に進んでみてください。"),
+      p("このサイトは「手を動かして観察し、課題と RSpec で確かめること」に焦点を絞っています。体系的な解説は各章に参考文献のurlを貼っているので、気になる点や不明点が出てきたらそちらを読みつつ課題を進めてみてください。"),
       p("全体の構成は 3 部立てです。"),
       list(
         "第 1 部：`p 1 + 2` が字句解析・構文解析・コンパイル・VM 実行・C 関数呼び出しを通る流れを概観します",
-        "第 2 部：第 1 部で通った 5 つの層（＋オブジェクト表現とブロック）を 1 つずつ深掘りします",
+        "第 2 部：第 1 部で通る上記の 5 つの層を 1 つずつ深掘りします",
         "第 3 部：文字列・配列の内部最適化、Hash 反復、IVAR メソッド、可視性、暗黙変換などの補足トピックを扱います",
       ),
       note("GC と JIT は扱いません。標準ライブラリと RSpec はあらかじめ入っています。ページを再読み込みすると編集内容はすべて元に戻ります。"),
@@ -73,7 +75,6 @@ export const lessons: Lesson[] = [
     part: "準備",
     title: "CRuby をビルドして動かす",
     body: [
-      p("まずは「C のソースを編集 → `make` → `./ruby main.rb` → `bin/rspec`」という基本の流れに慣れましょう。"),
       p("1. `main.rb` に次のコードを書いて `./ruby main.rb` で実行します。定数の参照先や定義の有無を確認してみてください。"),
       rb(`
 p RUBY_VERSION.equal?(Ruby::VERSION)
@@ -123,9 +124,9 @@ end`),
   {
     slug: "lexer",
     part: "第 1 部　p 1 + 2 が動くまで",
+    intro: "ここから第 1 部では、`p 1 + 2` が実行されるまでの段階を順に辿ります。",
     title: "字句解析",
     body: [
-      p("ここから第 1 部では、`p 1 + 2` が実行されるまでの 5 段階（字句解析 → 構文解析 → コンパイル → VM → C 関数）を順にたどります。最初はソースコードをトークン列に分解する字句解析（Lexer）です。"),
       p("1. `main.rb` に次のコードを書いて実行します。それぞれの式がどのようなトークン列に分解されるか確認します。"),
       rb(`
 def lex(code)
@@ -144,7 +145,7 @@ def lex(code)
 end
 lex "p 1 + 2"
 p 1 + 2`),
-      note("問い：`+` のトークン種別を `MINUS` に変えたのに、`p 1 + 2` の結果はどうなりましたか？（その理由は次の「構文解析」の章でわかります。）"),
+      note("`+` のトークン種別を `MINUS` に変えたのに、`p 1 + 2` の結果はどうなりましたか？（その理由は次の「構文解析」の章でわかります。）"),
     ],
     refs: [
       {
@@ -311,7 +312,7 @@ p "1 + 2"
 p [2].size`),
       p("3. 手順 2 の行を元に戻し、`main.rb` に次のコードを書いて実行します。続いて {{prism_compile.c:7565|if (pm_opt_str_freeze_p(iseq, node)) {}} の条件式を `if (0) {` に書き換えてもう一度実行し、命令列の変化を確認します。"),
       rb(`puts RubyVM::InstructionSequence.compile('"a".freeze').disasm`),
-      note("問い：ここからの 3 章（コンパイラ・VM・C 関数）では、それぞれの層で `1 + 2` を `4` に変える課題を解きます。どの層で書き換えると `1 + 2`・`x + 2`・`1.send(:+, 2)` のどれに影響が出るかを見比べてみてください。"),
+      note("ここからの 3 章（コンパイラ・VM・C 関数）では、それぞれの層で `1 + 2` を `4` に変える課題を解きます。どの層で書き換えると `1 + 2`・`x + 2`・`1.send(:+, 2)` のどれに影響が出るかを見比べてみてください。"),
     ],
     refs: [
       {
@@ -331,7 +332,7 @@ p [2].size`),
       },
     ],
     task: [
-      p("コンパイラで、整数リテラルどうしの `1 + 2` を `putobject 4` としてコンパイルしてください。"),
+      p("整数リテラルどうしの `1 + 2` が `putobject 4` としてコンパイルされるようにしてください。"),
       rb(`
 p 1 + 2         #=> 4
 x = 1
@@ -394,7 +395,7 @@ end`),
 p 1 + 2
 p 1.send(:+, 2)
 p "a" + "b"`),
-      note("問い：同じ `+` でも `1 + 2` は高速パスを通るのに、`1.send(:+, 2)` や `\"a\" + \"b\"` が通らないのはなぜでしょうか？"),
+      note("同じ `+` でも `1 + 2` は高速パスを通るのに、`1.send(:+, 2)` や `\"a\" + \"b\"` が通らないのはなぜでしょうか？"),
     ],
     refs: [
       {
@@ -471,7 +472,7 @@ end`),
 p 1 + 2
 p 1.send(:+, 2)`),
       p("2. 手順 1 で追加した行を元に戻し、{{numeric.c:6557|rb_define_method(rb_cInteger, \"+\", rb_int_plus, 1);}} の行を削除して手順 1 と同じコードを実行します。"),
-      note("問い：`Integer#+` の登録を消したのに、`p 1 + 2` と `p 1.send(:+, 2)` の結果はどう分かれましたか？これで第 1 部の 5 層がすべてつながりました。"),
+      note("`Integer#+` の登録を消したのに、`p 1 + 2` と `p 1.send(:+, 2)` の結果はどう分かれましたか？"),
     ],
     refs: [
       {
@@ -532,9 +533,9 @@ end`),
     slug: "keyword",
     part: "第 2 部　各層を深掘る",
     section: "字句解析と構文解析",
+    intro: "ここから第 2 部では、第 1 部で概観した 5 つの層を順に深掘りします。まずは字句解析と構文解析です。「同じ文字列が、なぜ文脈によって異なるトークンや構文木になるのか」を追いかけます。",
     title: "予約語と字句の状態",
     body: [
-      p("ここから第 2 部では、第 1 部で通過した 5 つの層を順に深掘りします。まずは字句解析と構文解析です。「同じ文字列が、なぜ文脈によって異なるトークンや構文木になるのか」を追いかけます。"),
       p("1. `main.rb` に次のコードを書いて実行します。同じ `+2` でも、文脈によってトークンの区切り方がどう変わるか確認します。"),
       rb(`
 def lex(code)
@@ -560,7 +561,7 @@ def lex(code)
 end
 lex "if x then 1 end"
 lex "1 if x"`),
-      note("問い：字句解析器が「直前のトークン」を状態（`lex_state`）として覚えているのはなぜでしょうか？"),
+      note("字句解析器が「直前のトークン」を状態（`lex_state`）として覚えているのはなぜでしょうか？"),
     ],
     refs: [
       {
@@ -633,7 +634,7 @@ p 1_2
 p 0x12
 p 12.5
 p 12345678901234567890`),
-      note("問い：上の 5 つのうち、どれが 0 になり、どれが変わらなかったでしょうか？"),
+      note("上の 5 つのうちどれが 0 になり、どれが変わらなかったでしょうか？"),
     ],
     refs: [
       {
@@ -700,7 +701,7 @@ p tree(Ruby::Prism.parse("2 ** 3 ** 2").value.statements.body[0])`),
 p 1 + 2 * 3
 p 2 * 3 + 1
 p 1 - 2 * 3`),
-      note("問い：なぜ `1 + 2 * 3` だけが変わり、`2 * 3 + 1` や `1 - 2 * 3` は変わらなかったのでしょうか？"),
+      note("なぜ `1 + 2 * 3` だけが変わり、`2 * 3 + 1` や `1 - 2 * 3` は変わらなかったのでしょうか？"),
     ],
     refs: [
       {
@@ -775,7 +776,7 @@ p foo`),
       rb(`
 p [1, 2].map { |x| x * 2 }
 p [1, 2].map { it * 2 }`),
-      note("問い：`foo = 1 if false` の代入は実行されないのに、`p foo` が `NameError` ではなく `nil` を返すのはなぜでしょうか？"),
+      note("`foo = 1 if false` の代入は実行されないのに、`p foo` が `NameError` ではなく `nil` を返すのはなぜでしょうか？"),
     ],
     refs: [
       {
@@ -833,9 +834,9 @@ end`),
   {
     slug: "constant-fold",
     section: "コンパイラ",
+    intro: "ここからはコンパイラの深掘りです。「同じようなコードが、なぜ異なる命令列にコンパイルされるのか」を見ていきます。",
     title: "定数畳み込み",
     body: [
-      p("ここからはコンパイラの深掘りです。「同じようなコードが、なぜ異なる命令列にコンパイルされるのか」を見ていきます。"),
       p("1. `main.rb` に次のコードを書いて実行します。`1 + 2` がコンパイル時に計算されているかどうか確認します。"),
       rb(`
 puts RubyVM::InstructionSequence.compile("1 + 2").disasm
@@ -846,7 +847,7 @@ class Integer
   def +(other) = 42
 end
 p 1 + 2`),
-      note("問い：C や Rust のコンパイラと違い、CRuby が `1 + 2` をコンパイル時に `3` へ畳み込まないのはなぜでしょうか？一方で `\"a\".freeze` が `opt_str_freeze` になる仕組みとの違いも考えてみてください。"),
+      note("C や Rust のコンパイラと違い、CRuby が `1 + 2` をコンパイル時に `3` へ畳み込まないのはなぜでしょうか？一方で `\"a\".freeze` が `opt_str_freeze` になる仕組みとの違いも考えてみてください。"),
     ],
     refs: [
       {
@@ -931,7 +932,7 @@ puts RubyVM::InstructionSequence.compile("x = 1; x ? :true : :false").disasm
 puts RubyVM::InstructionSequence.compile("x = 1; !x ? :true : :false").disasm
 puts RubyVM::InstructionSequence.compile("x = 1; x.nil? ? :nil : :not_nil").disasm`),
       p("2. 条件分岐の命令は `pm_compile_branch_condition` が生成しており、末尾の {{prism_compile.c:1114|PUSH_INSNL(ret, location, branchunless, else_label);}} で `branchunless` を出力しています。同じ関数の `switch` 文を読み、`&&` や `||` や `!` がどのように分岐命令へ変換されているか確認します。"),
-      note("問い：`!x` の条件分岐では `opt_not` 命令が出ずに、分岐命令そのものが切り替わっています。なぜそんな最適化ができるのでしょうか？"),
+      note("`!x` の条件分岐では `opt_not` 命令が出ずに、分岐命令そのものが切り替わっています。なぜそんな最適化ができるのでしょうか？"),
     ],
     refs: [
       {
@@ -1007,12 +1008,12 @@ end`),
   {
     slug: "stack-depth",
     section: "VM の実行モデル",
+    intro: "ここからは VM の実行モデルを深掘りします。「値・ローカル変数・呼び出しフレームは実行中にどこへ置かれ、命令はどう動くのか」を確かめます。",
     title: "VM のスタック",
     body: [
-      p("ここからは VM の実行モデルを深掘りします。「値・ローカル変数・呼び出しフレームは実行中にどこへ置かれ、命令はどう動くのか」を確かめます。"),
       p("1. `main.rb` に次のコードを書いて実行します。命令を 1 つずつ追いながら、スタックに積まれている値を手元で書き出してみてください。"),
       rb(`puts RubyVM::InstructionSequence.compile("a = 1; b = 2; p [a, b, a + b]").disasm`),
-      note("`putself` は `p` のレシーバ（`self`）をスタックに積みます。`setlocal` はスタックから値を取り出し、ローカル変数領域に格納します。問い：`newarray 3` を実行する直前、スタックには値がいくつ積まれているでしょうか？"),
+      note("`putself` は `p` のレシーバ（`self`）をスタックに積みます。`setlocal` はスタックから値を取り出し、ローカル変数領域に格納します。`newarray 3` を実行する直前、スタックには値がいくつ積まれているでしょうか？"),
     ],
     refs: [
       {
@@ -1108,7 +1109,7 @@ p f(0), f(3)
 puts [1].map { caller(0) }`),
       p("2. `main.rb` に次のコードを書いて実行し、引数 `n` が命令列のローカル変数テーブルにどう配置されているか確認します。"),
       rb(`puts RubyVM::InstructionSequence.compile("def f(n) = n").disasm`),
-      note("問い：`[1].map { ... }` のブロック内では、元のフレームから何段フレームが増えているでしょうか？"),
+      note("`[1].map { ... }` のブロック内では、元のフレームから何段フレームが増えているでしょうか？"),
     ],
     refs: [
       {
@@ -1324,7 +1325,7 @@ p(x || :or)
 p(0 ? :true : :false)`),
       p("3. `main.rb` に次のコードを書いて実行し、手順 2 で `0 ? :true : :false` の結果が変わらなかった理由を確認します。"),
       rb(`puts RubyVM::InstructionSequence.compile("0 ? :true : :false").disasm`),
-      note("問い：`x || :or` は手順 2 の変更だけではなぜ変わらなかったのでしょうか？手順 1 の逆アセンブル結果と見比べてみてください。"),
+      note("`x || :or` は手順 2 の変更だけではなぜ変わらなかったのでしょうか？手順 1 の逆アセンブル結果と見比べてみてください。"),
     ],
     refs: [
       {
@@ -1431,9 +1432,10 @@ end`),
   {
     slug: "immediate",
     section: "オブジェクトとメソッド探索",
+    intro: "ここからはオブジェクトの内部表現とメソッド探索を深掘りします。",
     title: "VALUE と即値",
     body: [
-      p("ここからはオブジェクトの内部表現とメソッド探索を深掘りします。まずはこれまで何度も登場してきた `VALUE`（`INT2FIX(1)` など）の正体を確認します。"),
+      p("まずはこれまで何度も登場してきた `VALUE`（`INT2FIX(1)` など）の正体を確認します。"),
       p("1. `main.rb` に次のコードを書いて実行します。値の種類によって `equal?` の結果や `object_id` の並び方がどう違うか確認します。"),
       rb(`
 p 1.equal?(1)
@@ -1441,7 +1443,7 @@ p "a".equal?("a")
 p (2**40).equal?(2**40)
 p 1.object_id, 2.object_id, 3.object_id
 p Object.new.object_id`),
-      note("問い：なぜ `1`・`2`・`3` の `object_id` は規則的な奇数になっているのに、`\"a\"` や `2**40` は毎回違うオブジェクトになるのでしょうか？また、この環境（32 ビットの wasm32）では `1.5`（Float）や `2**30`（Integer）はどう扱われているでしょうか？"),
+      note("なぜ `1`・`2`・`3` の `object_id` は規則的な奇数になっているのに、`\"a\"` や `2**40` は毎回違うオブジェクトになるのでしょうか？また、この環境（32 ビットの wasm32）では `1.5`（Float）や `2**30`（Integer）はどう扱われているでしょうか？"),
     ],
     refs: [
       {
@@ -1546,7 +1548,7 @@ p x.send(:+, y)
 p 1.5 + 2
 Integer.prepend(Module.new { def +(other) = super })
 p x + y`),
-      note("問い：`Integer.prepend` を実行した前後で `x + y` の経路が変わりました。`vm_opt_plus` にある `OP_UNREDEFINED_P(PLUS, INTEGER)` はどのように再定義を検知しているのでしょうか？また `1.5 + 2` はどの経路を通ったでしょうか？"),
+      note("`Integer.prepend` を実行した前後で `x + y` の経路が変わりました。`vm_opt_plus` にある `OP_UNREDEFINED_P(PLUS, INTEGER)` はどのように再定義を検知しているのでしょうか？また `1.5 + 2` はどの経路を通ったでしょうか？"),
     ],
     refs: [
       {
@@ -1666,7 +1668,7 @@ p 1 + 2
       p("4. {{vm_insnhelper.c:2313|vm_search_method_slowpath0(VALUE cd_owner, struct rb_call_data *cd, VALUE klass)}} は、呼び出し箇所ごとのメソッドキャッシュがミスしたときに呼ばれます。この関数の先頭に次の 1 行を追加して、下のコードを実行します。"),
       c(`fprintf(stderr, "miss %s\\n", rb_id2name(vm_ci_mid(cd->ci)));`),
       rb(`3.times { [1, 2].at(0) }`),
-      note("問い：3 回繰り返した `[1, 2].at(0)` で、`miss at` は何回出力されたでしょうか？また、`Array#first` はどこに実装されていたでしょうか？"),
+      note("3 回繰り返した `[1, 2].at(0)` で、`miss at` は何回出力されたでしょうか？また、`Array#first` はどこに実装されていたでしょうか？"),
     ],
     refs: [
       {
@@ -1922,7 +1924,7 @@ p foo.bar
 p foo.unknown
 p foo.baz
 begin; Object.new.qux; rescue NoMethodError => e; p e; end`),
-      note("問い：`method_missing` を定義していない `Object.new.qux` でもログが出たのはなぜでしょうか？（ヒント：`BasicObject#method_missing`）また、private メソッドを外から呼んだときも `method_missing` に回る設計になっていることにも注目してください。"),
+      note("`method_missing` を定義していない `Object.new.qux` でもログが出たのはなぜでしょうか？（ヒント：`BasicObject#method_missing`）また、private メソッドを外から呼んだときも `method_missing` に回る設計になっていることにも注目してください。"),
     ],
     refs: [
       {
@@ -2008,7 +2010,7 @@ s1 = R.new(true)
 s2 = R.new(false)
 3.times { s1.a }
 [s1, s2, s1, s2].each { |r| r.a }`),
-      note("問い：同じクラス `R` のインスタンスなのに、`[s1, s2, s1, s2]` で毎回キャッシュミスが起きたのはなぜでしょうか？"),
+      note("同じクラス `R` のインスタンスなのに、`[s1, s2, s1, s2]` で毎回キャッシュミスが起きたのはなぜでしょうか？"),
     ],
     refs: [
       {
@@ -2112,9 +2114,9 @@ end`),
   {
     slug: "outer-locals",
     section: "ブロックと Proc",
+    intro: "ここからは第 2 部の最後、ブロックと Proc の深掘りです。「ブロックは、なぜ外側のスコープのローカル変数や `self` を参照できるのか」を 2 章連続で追いかけます。",
     title: "クロージャと外側のローカル変数",
     body: [
-      p("ここからは第 2 部の最後、ブロックと Proc の深掘りです。「ブロックは、なぜ外側のスコープのローカル変数や `self` を参照できるのか」を 2 章連続で追いかけます。"),
       p("1. `main.rb` に次のコードを書いて実行します。同じ変数 `x` を読む命令が、ブロックのネストの深さによってどう変わるか確認します。"),
       rb(`
 puts RubyVM::InstructionSequence.compile("x = 1; p x").disasm
@@ -2127,7 +2129,7 @@ x = 1
 p x
 [1].each { p x }
 [1].each { [2].each { p x } }`),
-      note("問い：なぜ 1 段ネストしたブロックだけ `100` になり、2 段ネストしたブロックは `1` のままだったでしょうか？`vm_get_ep(GET_EP(), level)` が環境ポインタ（EP）をどうたどっているかに注目してください。"),
+      note("なぜ 1 段ネストしたブロックだけ `100` になり、2 段ネストしたブロックは `1` のままだったでしょうか？`vm_get_ep(GET_EP(), level)` が環境ポインタ（EP）をどうたどっているかに注目してください。"),
     ],
     refs: [
       {
@@ -2315,7 +2317,7 @@ class Foo; end
 Foo.define_method(:m, pr)
 p((Foo.new.m(1) rescue $!))`),
       p("3. `define_method` は、渡された proc を {{proc.c:3211|proc->header.is_lambda = TRUE;}} で lambda に変換しています。この行を削除して手順 2 と同じコードを実行し、結果が変わるか確認します。"),
-      note("問い：`is_lambda = TRUE;` を消したのに結果が変わらなかったのはなぜでしょうか？メソッドとして呼び出すときの VM の経路（課題のヒント）を追ってみてください。"),
+      note("`is_lambda = TRUE;` を消したのに結果が変わらなかったのはなぜでしょうか？メソッドとして呼び出すときの VM の経路（課題のヒント）を追ってみてください。"),
     ],
     refs: [
       {
@@ -2420,7 +2422,7 @@ p proc { |a, b| [a, b] }.call([1, 2])
 p((lambda { |a, b| [a, b] }.call([1, 2]) rescue $!))`),
       p("2. 配列を 1 つだけ受け取ったブロックは、{{vm_insnhelper.c:5544|calling->argc = vm_callee_setup_block_arg_arg0_splat(cfp, iseq, argv, arg0);}} で引数を自動展開しています。この行の直前に次の 1 行を追加して、手順 1 と同じコードを実行します。"),
       c(`fprintf(stderr, "splat\\n");`),
-      note("問い：`{ |a| a }` と `{ |a, | a }` で結果が分かれ、さらに `proc` と `lambda` でも挙動が違う理由を、`if` の条件式（`arg_setup_block` や `ambiguous_param0` など）から読み取ってみてください。"),
+      note("`{ |a| a }` と `{ |a, | a }` で結果が分かれ、さらに `proc` と `lambda` でも挙動が違う理由を、`if` の条件式（`arg_setup_block` や `ambiguous_param0` など）から読み取ってみてください。"),
     ],
     refs: [
       {
@@ -2507,9 +2509,9 @@ end`),
   {
     slug: "string-storage",
     part: "第 3 部　補足トピック",
+    intro: "第 3 部では、処理系の縦の流れから一歩離れて、CRuby のデータ構造の最適化や C API の面白い仕組みを取り上げます。",
     title: "String の内部表現と Copy-on-Write",
     body: [
-      p("第 3 部では、処理系の縦の流れから一歩離れて、CRuby のデータ構造の最適化や C API の面白い仕組みを取り上げます。まずは `String` のメモリ表現（埋め込み文字列と Copy-on-Write）です。"),
       p("1. 共有している文字列バッファを書き換える直前に独立コピーを作る {{string.c:301|str_make_independent(VALUE str)}} の先頭に次の 1 行を追加し、`main.rb` に下のコードを書いて実行します。"),
       c(`fprintf(stderr, "cow copy len=%ld\\n", RSTRING_LEN(str));`),
       rb(`
@@ -2520,7 +2522,7 @@ warn "-- read"
 p s2.bytesize
 warn "-- mutate"
 s2 << "!"`),
-      note("問い：`dup` した瞬間ではなく、`s2 << \"!\"` で書き換えた瞬間に初めて `cow copy` が出たのはなぜでしょうか？"),
+      note("`dup` した瞬間ではなく、`s2 << \"!\"` で書き換えた瞬間に初めて `cow copy` が出たのはなぜでしょうか？"),
     ],
     refs: [
       {
@@ -2616,7 +2618,7 @@ warn "-- large.dup"
 large.dup
 warn "-- large[10..400]"
 large[10..400]`),
-      note("問い：要素数 3 の配列では `ary_make_shared` が呼ばれなかったのに、要素数 500 の配列では `dup` やスライスで呼ばれたのはなぜでしょうか？また、共有バッファの元になった `large` 自身の状態はどうなるでしょうか？"),
+      note("要素数 3 の配列では `ary_make_shared` が呼ばれなかったのに、要素数 500 の配列では `dup` やスライスで呼ばれたのはなぜでしょうか？また、共有バッファの元になった `large` 自身の状態はどうなるでしょうか？"),
     ],
     refs: [
       {
@@ -2707,7 +2709,7 @@ end`),
       rb(`
 { a: 1, b: 2, c: 3 }.each_value { |v| p v }
 p({ a: 1, b: 2, c: 3 }.values)`),
-      note("問い：`each_value` は 1 要素目で止まったのに、`values` の結果はどうなりましたか？また、コールバックの戻り値（`ST_CONTINUE` / `ST_STOP` / `ST_DELETE`）がどういう役割を果たしているか見てみてください。"),
+      note("`each_value` は 1 要素目で止まったのに、`values` の結果はどうなりましたか？また、コールバックの戻り値（`ST_CONTINUE` / `ST_STOP` / `ST_DELETE`）がどういう役割を果たしているか見てみてください。"),
     ],
     refs: [
       {
@@ -2808,7 +2810,7 @@ p nil.to_s
 p "#{nil}"
 p [1, nil].join
 p nil.inspect`),
-      note("問い：`\"\#{nil}\"` でも `rb_nil_to_s` が呼ばれたのはなぜでしょうか？`RubyVM::InstructionSequence.compile('\"\#{nil}\"').disasm` もあわせて確認してみてください。"),
+      note("`\"\#{nil}\"` でも `rb_nil_to_s` が呼ばれたのはなぜでしょうか？`RubyVM::InstructionSequence.compile('\"\#{nil}\"').disasm` もあわせて確認してみてください。"),
     ],
     refs: [
       {
@@ -2867,7 +2869,7 @@ end
 
 c = C.new
 TracePoint.new(:call, :c_call) { |tp| p [tp.event, tp.method_id] }.enable { c.x; c.y }`),
-      note("問い：`c.x` は `:call` にも `:c_call` にも現れませんでした。`attr_reader` が通常のメソッド定義より高速に動く理由は何でしょうか？"),
+      note("`c.x` は `:call` にも `:c_call` にも現れませんでした。`attr_reader` が通常のメソッド定義より高速に動く理由は何でしょうか？"),
     ],
     refs: [
       {
@@ -3084,7 +3086,7 @@ end
 
 p [o].flatten
 p Array(o)`),
-      note("問い：`[o].flatten` と `Array(o)` では、それぞれどのメソッド名の有無を問い合わせていたでしょうか？また、C の世界で「メソッドがなかったこと」と「メソッドが `nil` を返したこと」をどうやって区別しているでしょうか？"),
+      note("`[o].flatten` と `Array(o)` では、それぞれどのメソッド名の有無を問い合わせていたでしょうか？また、C の世界で「メソッドがなかったこと」と「メソッドが `nil` を返したこと」をどうやって区別しているでしょうか？"),
     ],
     refs: [
       {
