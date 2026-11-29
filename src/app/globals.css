@@ -292,5 +292,5 @@ body.resizing-y, body.resizing-y * { cursor: row-resize !important; user-select:
   .wb-tabs { display: none; }
   .wb-main { grid-template-rows: auto minmax(0, 1fr) auto !important; }
   .wb-main > .splitter { display: none; }
-  .wb-terminal { grid-template-rows: auto clamp(160px, 32vh, 280px); }
+  .wb-terminal { grid-template-rows: auto clamp(200px, 38vh, 340px); }
 }

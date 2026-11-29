@@ -58,7 +58,7 @@ export default function Workbench({ current, specs, ref }: Props) {
   // 開いているファイル（タブは 1 つだけで、別のファイルを開くと差し替える）
   const [file, setFile] = useState<string | null>(MAIN);
   const explorer = useResizable(190, 120, 360, "x");
-  const panel = useResizable(260, 120, 640, "y", true);
+  const panel = useResizable(340, 120, 640, "y", true);
   // C のファイル: 元の内容と、書き換えたものだけ
   const [originals, setOriginals] = useState<Record<string, string>>({});
   const [edits, setEdits] = useState<Record<string, string>>({});
