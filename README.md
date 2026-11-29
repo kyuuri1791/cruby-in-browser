@@ -49,8 +49,6 @@ node scripts/e2e/smoke.mjs http://localhost:3000     # 画面と make・実行�
 node scripts/e2e/answers.mjs http://localhost:3000   # 全課題の解答例で spec が通るか
 ```
 
-画面に出る日本語は textlint で検査します（`npm run lint:ja`）。
-
 ## ライセンス
 
 Ruby 本体と、使っているソフトウェアのライセンスは、アプリの「このサイトについて」に一覧があります。ライセンス文は `public/licenses/` にあります。
