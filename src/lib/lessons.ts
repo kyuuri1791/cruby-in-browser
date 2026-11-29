@@ -471,8 +471,9 @@ end`),
       rb(`
 p 1 + 2
 p 1.send(:+, 2)`),
-      p("2. 手順 1 で追加した行を元に戻し、{{numeric.c:6557|rb_define_method(rb_cInteger, \"+\", rb_int_plus, 1);}} の行を削除して手順 1 と同じコードを実行します。"),
-      note("`Integer#+` の登録を消したのに、`p 1 + 2` と `p 1.send(:+, 2)` の結果はどう分かれましたか？"),
+      p("2. 手順 1 で追加した行を元に戻します。`Integer#+` は {{numeric.c:6557|rb_define_method(rb_cInteger, \"+\", rb_int_plus, 1);}} で登録されているので、その実体である {{numeric.c:4203|rb_int_plus(VALUE x, VALUE y)}} の先頭に次の 1 行を追加し、手順 1 と同じコードを実行します。"),
+      c(`fprintf(stderr, "rb_int_plus\\n");`),
+      note("`1 + 2` では `rb_int_plus` が呼ばれず、`1.send(:+, 2)` でだけ呼ばれたのはなぜでしょうか？前の章（VM）の fast path と見比べてみてください。"),
     ],
     refs: [
       {
