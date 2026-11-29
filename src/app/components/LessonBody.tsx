@@ -25,7 +25,7 @@ export type Locate = (label: string, line: number, anchor?: string) => void;
  * `...` をインラインのコードにし、{{ファイル:行番号|目印}} を、そのファイルのその行を開くリンクにする。
  * 目印は、その行に含まれるコード。書き換えて行がずれていても、行番号の近くで目印を探して移動する
  */
-function Inline({ text, onLocate }: { text: string; onLocate?: Locate }) {
+export function Inline({ text, onLocate }: { text: string; onLocate?: Locate }) {
   const parts = text.split(/(`[^`]+`|\{\{[^}]+\}\})/g);
   return (
     <>
