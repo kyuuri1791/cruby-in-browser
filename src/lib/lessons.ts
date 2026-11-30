@@ -166,7 +166,7 @@ p 1 + 2`),
 p Ruby::Prism.lex("1 ＋ 2").value.map { |t, _| t.type } #=> [:INTEGER, :PLUS, :INTEGER, :EOF]`),
     ],
     hints: [
-      note("どの記号にも一致しなかった文字は、`parser_lex` の `switch` 文にある {{prism.c:11372|default: {}} で識別子として読み込まれます。"),
+      note("記号や数字などどの `case` にも一致しなかった文字は、`parser_lex` の `switch` 文にある {{prism.c:11372|default: {}} に入り、識別子の先頭として有効な文字（非 ASCII の UTF-8 文字を含む）であれば識別子として読み込まれます。"),
       note("`＋` は UTF-8 で `EF BC 8B` の 3 バイトです。現在のトークンの先頭は `parser->current.start` で、次の条件で判定できます。この時点でトークンの末尾（`parser->current.end`）は 1 バイト目の次を指しています。"),
       c(`parser->end - parser->current.start >= 3 && (uint8_t) parser->current.start[0] == 0xEF && (uint8_t) parser->current.start[1] == 0xBC && (uint8_t) parser->current.start[2] == 0x8B`),
     ],
@@ -229,7 +229,7 @@ tree "10.-(1)"
 p 10 - 1
 p 10.-(1)
 p "a" + "b"`),
-      note("パーサを壊すと、`pp` が内部で読み込む Prism の Ruby ライブラリまで正しくパースできなくなるため、ここでは `receiver` と `arguments` を直接取り出して表示しています。`10 - 1` と `10.-(1)` で結果が違う理由に注目してください。"),
+      note("パーサを壊すと、`pp` が読み込む標準ライブラリや Prism ノードの整形用 Ruby コード内の二項演算子まで左右が逆転してパースされてしまうため、ここでは `receiver` と `arguments` を直接取り出して表示しています。`10 - 1` と `10.-(1)` で結果が違う理由に注目してください。"),
     ],
     refs: [
       {
@@ -291,7 +291,7 @@ end`),
     slug: "p-compile",
     title: "コンパイラ",
     body: [
-      p("構文木（AST）を YARV（Ruby VM）の命令列（バイトコード）に変換するのがコンパイラです。"),
+      p("構文木（AST）を YARV（Ruby VM）の命令列に変換するのがコンパイラです。"),
       p("1. `main.rb` に次のコードを書いて実行します。`p 1 + 2` の構文木と、そこから生成される命令列を見比べてみます。"),
       rb(`
 pp Ruby::Prism.parse("p 1 + 2").value
@@ -379,13 +379,13 @@ end`),
       p("コンパイラが出力した命令列を実行するのが YARV（Ruby VM）です。"),
       p("1. `main.rb` に次のコードを書いて実行します。`+` がどの命令にコンパイルされているか確認します。"),
       rb(`puts RubyVM::InstructionSequence.compile("p 1 + 2").disasm`),
-      p("2. `opt_plus` 命令が呼ぶ fast path {{vm_insnhelper.c:7064|return rb_fix_plus_fix(recv, obj);}} の直前に次の 1 行を追加し、`main.rb` に下のコードを書いて実行します。どの式で `fast path` が出力されるか確認します。"),
+      p("2. `opt_plus` 命令が呼ぶ `vm_opt_plus` のうち、Fixnum どうし用の fast path {{vm_insnhelper.c:7064|return rb_fix_plus_fix(recv, obj);}} の直前に次の 1 行を追加し、`main.rb` に下のコードを書いて実行します。どの式で `fast path` が出力されるか確認します。"),
       c(`fprintf(stderr, "fast path\\n");`),
       rb(`
 p 1 + 2
 p 1.send(:+, 2)
 p "a" + "b"`),
-      note("同じ `+` でも `1 + 2` は fast path を通るのに、`1.send(:+, 2)` や `\"a\" + \"b\"` が通らないのはなぜでしょうか？"),
+      note("同じ `+` でも `1 + 2` だけが出力され、`1.send(:+, 2)` や `\"a\" + \"b\"` では出力されないのはなぜでしょうか？（`1.send(:+, 2)` は `opt_plus` にならず、`\"a\" + \"b\"` は `vm_opt_plus` 内の String 用 fast path に進みます）"),
     ],
     refs: [
       {
@@ -450,9 +450,9 @@ end`),
   },
   {
     slug: "p-call",
-    title: "C の関数",
+    title: "C 関数",
     body: [
-      p("第 1 部の最後です。VM の fast path を通らなかったとき、最終的にどの C 関数が実行されるかを確かめます。"),
+      p("第 1 部の最後です。特化命令の fast path を使わず、通常のメソッド呼び出し経路を通ったとき、最終的にどの C 関数が実行されるかを確かめます。"),
       p("1. C 実装のメソッドを呼び出す {{vm_insnhelper.c:3936|val = (*cfunc->invoker)(recv, argc, argv, cfunc->func);}} の直前に次の 1 行を追加し、`main.rb` に下のコードを書いて実行します。`cfunc +` がどちらの式で出力されるか確認します。"),
       c(`if (me->def->original_id == idPLUS) fprintf(stderr, "cfunc +\\n");`),
       rb(`
@@ -460,7 +460,7 @@ p 1 + 2
 p 1.send(:+, 2)`),
       p("2. 手順 1 で追加した行を元に戻します。`Integer#+` は {{numeric.c:6557|rb_define_method(rb_cInteger, \"+\", rb_int_plus, 1);}} で登録されているので、その実体である {{numeric.c:4203|rb_int_plus(VALUE x, VALUE y)}} の先頭に次の 1 行を追加し、手順 1 と同じコードを実行します。"),
       c(`fprintf(stderr, "rb_int_plus\\n");`),
-      note("`1 + 2` では `rb_int_plus` が呼ばれず、`1.send(:+, 2)` でだけ呼ばれたのはなぜでしょうか？前の章（VM）の fast path と見比べてみてください。"),
+      note("`1 + 2` では `rb_int_plus` が呼ばれず、`1.send(:+, 2)` でだけ呼ばれたのはなぜでしょうか？前の章（VM）の `opt_plus` の経路と見比べてみてください。"),
     ],
     refs: [
       {
@@ -495,7 +495,7 @@ p 1 + 2         #=> 3`),
      }`),
     ],
     spec: spec(`
-RSpec.describe "Integer#+ の C の関数で 1 + 2 を 4 にする" do
+RSpec.describe "Integer#+ の C 関数で 1 + 2 を 4 にする" do
   let(:one) { 1 }
   let(:two) { 2 }
 
@@ -529,7 +529,7 @@ def lex(code)
 end
 lex "p +2"
 lex "x = 1; p x +2"`),
-      p("2. `p +2` は `p(+2)`（`+2` を引数として `p` を呼ぶ式）として解釈されます。{{prism.c:10991|PM_WARN_AMBIGUOUS_FIRST_ARGUMENT_PLUS), true) : false)}} の `lex_state_spcarg_p` の判定により、`+2` が 1 つの数値トークンになります（引数を書ける状態で直前に空白があり、直後に空白がない場合）。"),
+      p("2. `p +2` は `p(+2)`（`+2` を引数として `p` を呼ぶ式）として解釈されます。{{prism.c:10991|PM_WARN_AMBIGUOUS_FIRST_ARGUMENT_PLUS), true) : false)}} の `lex_state_spcarg_p` の判定により単項側の分岐に入り、直後が数字のとき `+2` が 1 つの数値トークンになります（引数を書ける状態で直前に空白があり、直後に空白がない場合）。"),
       p("この三項演算子全体を `false` に書き換えて次のコードを実行し、`+` のトークンと `p +2` の実行結果がどう変わるか確認します。"),
       rb(`
 def lex(code)
@@ -546,7 +546,7 @@ def lex(code)
 end
 lex "if x then 1 end"
 lex "1 if x"`),
-      note("字句解析器が「直前のトークン」を状態（`lex_state`）として覚えているのはなぜでしょうか？"),
+      note("字句解析器が、式頭・式末・引数位置といった直前までの文脈を状態（`lex_state`）として持っているのはなぜでしょうか？"),
     ],
     refs: [
       {
@@ -563,7 +563,7 @@ lex "1 if x"`),
       },
     ],
     task: [
-      p("キーワード `もし` を `if` と同じ予約語として使えるようにしてください。"),
+      p("`もし` を `if` と同じ予約語として使えるようにしてください。"),
       rb(`
 p(もし true then :true else :false end) #=> :true
 p :ok もし true                         #=> :ok`),
@@ -629,7 +629,7 @@ p 12345678901234567890`),
       },
     ],
     task: [
-      p("整数リテラルの後ろに `k` を付けたとき、1000 倍の値として評価されるようにしてください。"),
+      p("通常の 10 進整数リテラル（字句解析の段階で `parser->integer.value` が計算される範囲）の後ろに `k` を付けたとき、1000 倍の値として評価されるようにしてください。"),
       rb(`
 p 3k      #=> 3000
 p 12k + 1 #=> 12001`),
@@ -772,13 +772,13 @@ p [1, 2].map { it * 2 }`),
       },
     ],
     task: [
-      p("ブロックの中で `that` を `it` と同じ暗黙のパラメータとして使えるようにしてください。"),
+      p("ブロックの中で `that` を `it` と同じ暗黙のパラメータとして参照できるようにしてください（ここでは参照のみを対象とし、ブロック内で `that` に代入するケースは扱いません）。"),
       rb(`
 p [1, 2].map { that * 2 } #=> [2, 4]
 that = 5
 p that                    #=> 5`),
     ],
-    hints: [note("手順 3 で書き換えた行が呼んでいる関数 {{prism.c:5468|pm_token_is_it(const uint8_t *start, const uint8_t *end)}} を見てみてください。")],
+    hints: [note("手順 3 で書き換えた行が呼んでいる関数 {{prism.c:5468|pm_token_is_it(const uint8_t *start, const uint8_t *end)}} を見てみてください（`prism.c` の代入処理には `\"it\"` が固定で書かれているため、参照側の判定だけを対象にしています）。")],
     answer: [
       diff("ruby/prism/prism.c", `
 @@ -5466,7 +5466,8 @@
@@ -794,7 +794,7 @@ p that                    #=> 5`),
     ],
     spec: spec(`
 RSpec.describe "ブロックの that" do
-  it "it と同じく、ブロックの引数になる" do
+  it "it と同じく、暗黙のパラメータになる" do
     expect(eval("[1, 2].map { that * 2 }")).to eq([2, 4])
   end
 
@@ -851,7 +851,7 @@ p x + 2 #=> 3（opt_plus のまま）`),
     ],
     hints: [
       note("手順 1 の `opt_str_freeze` を生成しているのは、{{prism_compile.c:7565|if (pm_opt_str_freeze_p(iseq, node)) {}} を囲む `pm_compile_call_node` の `switch (method_id)` です。"),
-      note("Ruby の整数どうしの加算は `rb_int_plus(a, b)` で行えます。Bignum のようにヒープに確保されるオブジェクトを命令列に埋め込む場合は `!SPECIAL_CONST_P(sum)` のときに `RB_OBJ_SET_SHAREABLE(sum)` を呼んでおくと安全です。"),
+      note("Ruby の整数どうしの加算は `rb_int_plus(a, b)` で行えます。Bignum のようにヒープに確保されるオブジェクトを命令列に埋め込む場合は `!RB_SPECIAL_CONST_P(sum)` のときに `RB_OBJ_SET_SHAREABLE(sum)` を呼んでおくと安全です。"),
     ],
     answer: [
       diff("ruby/prism_compile.c", `
@@ -863,7 +863,7 @@ p x + 2 #=> 3（opt_plus のまま）`),
 +        const pm_node_t *arg = node->arguments && node->arguments->arguments.size == 1 ? node->arguments->arguments.nodes[0] : NULL;
 +        if (node->receiver && PM_NODE_TYPE_P(node->receiver, PM_INTEGER_NODE) && arg && PM_NODE_TYPE_P(arg, PM_INTEGER_NODE) && node->block == NULL) {
 +            VALUE sum = rb_int_plus(parse_integer((const pm_integer_node_t *) node->receiver), parse_integer((const pm_integer_node_t *) arg));
-+            if (!SPECIAL_CONST_P(sum)) RB_OBJ_SET_SHAREABLE(sum);
++            if (!RB_SPECIAL_CONST_P(sum)) RB_OBJ_SET_SHAREABLE(sum);
 +            if (!popped) PUSH_INSN1(ret, location, putobject, sum);
 +            return;
 +        }
@@ -922,7 +922,7 @@ puts RubyVM::InstructionSequence.compile("x = 1; x.nil? ? :nil : :not_nil").disa
       },
     ],
     task: [
-      p("条件式が `x.nil?` のときは、`opt_nil_p` を使わずに `branchnil` 命令で分岐するようにしてください。"),
+      p("前の章と同じくあえて `nil?` の再定義可能性を無視して、条件式が `x.nil?`（`&.` を除く）のときは `opt_nil_p` を使わずに `branchnil` 命令で分岐するようにしてください。"),
       rb(`
 puts RubyVM::InstructionSequence.compile("x = nil; x.nil? ? :nil : :not_nil").disasm
 # 0003 getlocal_WC_0    x@0
@@ -933,7 +933,7 @@ p(x.nil? ? :nil : :not_nil) #=> :nil`),
     ],
     hints: [
       note("`pm_compile_branch_condition`（{{prism_compile.c:1050|again:}} の直後）に `PM_CALL_NODE` 用の処理を追加します。`branchnil` はスタックトップの値が `nil` のときにジャンプする命令です。"),
-      note("メソッド名は `scope_node->constants[pm_constant_id_index(call->name)]` で ID に変換できます。`nil?` に対応する ID は `idNilP` です。"),
+      note("メソッド名は `scope_node->constants[pm_constant_id_index(call->name)]` で ID に変換できます。`nil?` に対応する ID は `idNilP` です。また `x&.nil?` は `nil` のとき偽を返すため、`!PM_NODE_FLAG_P(call, PM_CALL_NODE_FLAGS_SAFE_NAVIGATION)` で除外してください。"),
     ],
     answer: [
       diff("ruby/prism_compile.c", `
@@ -943,7 +943,7 @@ p(x.nil? ? :nil : :not_nil) #=> :nil`),
  again:
 +    if (PM_NODE_TYPE_P(cond, PM_CALL_NODE)) {
 +        const pm_call_node_t *call = (const pm_call_node_t *) cond;
-+        if (call->receiver && !call->arguments && !call->block && scope_node->constants[pm_constant_id_index(call->name)] == idNilP) {
++        if (call->receiver && !call->arguments && !call->block && !PM_NODE_FLAG_P(call, PM_CALL_NODE_FLAGS_SAFE_NAVIGATION) && scope_node->constants[pm_constant_id_index(call->name)] == idNilP) {
 +            pm_compile_node(iseq, call->receiver, ret, false, scope_node);
 +            PUSH_INSNL(ret, location, branchnil, then_label);
 +            PUSH_INSNL(ret, location, jump, else_label);
@@ -964,10 +964,14 @@ RSpec.describe "x.nil? の分岐" do
     expect(insns("x = nil; x.nil? ? :nil : :not_nil")).not_to include(:opt_nil_p)
   end
 
-  it "結果は変わらない" do
+  it "再定義していない通常オブジェクトでは同じ結果になる" do
     expect(eval("x = nil; x.nil? ? :nil : :not_nil")).to eq(:nil)
     expect(eval("x = 1; x.nil? ? :nil : :not_nil")).to eq(:not_nil)
     expect(eval("x = false; x.nil? ? :nil : :not_nil")).to eq(:not_nil)
+  end
+
+  it "safe navigation（&.nil?）は対象外で結果が変わらない" do
+    expect(eval("x = nil; x&.nil? ? :nil : :not_nil")).to eq(:not_nil)
   end
 
   it "条件でない x.nil? はそのまま" do
@@ -1015,7 +1019,7 @@ p f(1, 2) #=> 0`),
     ],
     hints: [
       note("C 関数の中では、`GET_EC()->cfp` がその関数自身のフレームを指します。`RUBY_VM_PREVIOUS_CONTROL_FRAME` を使うと、呼び出し元のフレームを取得できます。"),
-      note("フレームの `sp` がスタックの先頭を指します。そのフレームのスタックの底（ローカル変数などの直後）は `vm_base_ptr(cfp)` で取得できます。メソッドの登録先は `vm.c` の {{vm.c:4781|rb_cRubyVM = rb_define_class(\"RubyVM\", rb_cObject);}} 付近です。"),
+      note("フレームの `sp` がスタックの先端（次に値を積む位置）を指します。Ruby フレームのスタックの底（ローカル変数などの直後）は `vm_base_ptr(cfp)` で取得できます（C フレームなど Ruby 以外のフレームでは `NULL` を返します）。メソッドの登録先は `vm.c` の {{vm.c:4781|rb_cRubyVM = rb_define_class(\"RubyVM\", rb_cObject);}} 付近です。"),
     ],
     answer: [
       diff("ruby/vm.c", `
@@ -1099,7 +1103,7 @@ p f(3) - f(0)                           #=> 3
 base = RubyVM.frame_depth
 p [1].map { RubyVM.frame_depth - base } #=> [2]`),
     ],
-    hints: [note("フレームは配列のように連続して並んでおり、`RUBY_VM_PREVIOUS_CONTROL_FRAME(cfp)` は `cfp + 1` を返します。最も古いフレームの 1 つ後ろは `RUBY_VM_END_CONTROL_FRAME(ec)` で取得できます。")],
+    hints: [note("フレームは配列のように連続して並んでおり、`RUBY_VM_PREVIOUS_CONTROL_FRAME(cfp)` は `cfp + 1` を返します。最も古いフレームの 1 つ後ろは `RUBY_VM_END_CONTROL_FRAME(ec)` で取得できます（スタックの底には番兵のダミーフレーム `VM_FRAME_MAGIC_DUMMY` が 1 つ置かれているため、その分も含めた段数になります）。")],
     answer: [
       diff("ruby/vm.c", `
 @@ -710,6 +710,13 @@
@@ -1147,7 +1151,7 @@ end`),
   },
   {
     slug: "putobject",
-    title: "putobject 命令と特化命令",
+    title: "putobject 命令とオペランド統合",
     body: [
       p("1. `main.rb` に次のコードを書いて実行します。`5` と `1` をそれぞれどの命令でスタックに積んでいるか確認します。"),
       rb(`
@@ -1166,7 +1170,7 @@ p 1`),
       rb(`
 puts RubyVM::InstructionSequence.compile("p 2 + 3").disasm
 puts RubyVM::InstructionSequence.compile("p [5, 5]").disasm`),
-      note("`build/vm.inc` は命令定義ファイル（`insns.def`）から Ruby のビルド時に生成されたファイルです。既存の命令の中身は書き換えられますが、新しい命令は追加できません。"),
+      note("`build/vm.inc` は命令定義ファイル（`insns.def` やオペランド統合の `defs/opt_operand.def`）から Ruby のビルド時に生成されたファイルです。既存の命令の中身は書き換えられますが、新しい命令は追加できません。"),
     ],
     refs: [
       {
@@ -1298,7 +1302,7 @@ p(0 ? :true : :false)`),
       },
     ],
     task: [
-      p("`RubyVM.falsy_zero = true` が設定されている間だけ、整数の `0` を偽として扱うようにしてください。"),
+      p("`RubyVM.falsy_zero = true` が設定されている間だけ、条件分岐命令（`branchif`・`branchunless`）で整数の `0` を偽として扱うようにしてください。"),
       rb(`
 x = 0
 RubyVM.falsy_zero = true
@@ -1418,16 +1422,17 @@ p Object.new.object_id`),
       },
     ],
     task: [
-      p("レシーバが即値（タグ付きポインタとして表現される値）なら `true`、ヒープ上のオブジェクトなら `false` を返す `Object#immediate?` を実装してください。"),
+      p("レシーバがヒープ上に確保されず `VALUE` に直接表現される値（即値・特殊定数）なら `true`、ヒープ上のオブジェクトなら `false` を返す `Kernel#immediate?` を実装してください。"),
       rb(`
 p 1.immediate?         #=> true
 p :sym.immediate?      #=> true
 p nil.immediate?       #=> true
+p false.immediate?     #=> true
 p((2**30).immediate?)  #=> false
 p 1.5.immediate?       #=> false
 p "str".immediate?     #=> false`),
     ],
-    hints: [note("即値かどうかは `RB_SPECIAL_CONST_P(obj)` で判定でき、C の真偽値は `RBOOL(…)` で Ruby の `true`・`false` に変換できます。メソッドの登録は `object.c` の {{object.c:4608|rb_define_method(rb_mKernel, \"instance_variable_get\", rb_obj_ivar_get, 1);}} 付近（`InitVM_Object`）に書いてください。")],
+    hints: [note("ヒープ上のオブジェクトでないか（`false` を含む特殊定数・即値か）は `RB_SPECIAL_CONST_P(obj)` で判定できます（`false` はビット表現が `0` のため `RB_IMMEDIATE_P(Qfalse)` は偽になります）。C の真偽値は `RBOOL(…)` で Ruby の `true`・`false` に変換できます。メソッドの登録は `object.c` の {{object.c:4608|rb_define_method(rb_mKernel, \"instance_variable_get\", rb_obj_ivar_get, 1);}} 付近（`InitVM_Object`）に書いてください。")],
     answer: [
       diff("ruby/object.c", `
 @@ -4403,6 +4403,12 @@
@@ -1453,11 +1458,11 @@ p "str".immediate?     #=> false`),
      rb_define_method(rb_mKernel, "remove_instance_variable",`),
     ],
     spec: spec(`
-RSpec.describe Object do
+RSpec.describe Kernel do
   describe "#immediate?" do
-    context "Fixnum・シンボル・nil・true のとき" do
+    context "Fixnum・静的シンボル・nil・true・false のとき" do
       it "true を返す" do
-        expect([1, :sym, nil, true].map(&:immediate?)).to all(be(true))
+        expect([1, :sym, nil, true, false].map(&:immediate?)).to all(be(true))
       end
     end
 
@@ -1468,14 +1473,14 @@ RSpec.describe Object do
     end
 
     context "Float のとき" do
-      it "false を返す（wasm32 では flonum がない）" do
+      it "false を返す（wasm32 では Flonum がない）" do
         expect(1.5.immediate?).to be(false)
       end
     end
 
-    context "文字列や普通のオブジェクトのとき" do
+    context "文字列・動的シンボル・普通のオブジェクトのとき" do
       it "false を返す" do
-        expect(["str", Object.new].map(&:immediate?)).to all(be(false))
+        expect(["str", "dyn_\#{1}".to_sym, Object.new].map(&:immediate?)).to all(be(false))
       end
     end
   end
@@ -1490,7 +1495,7 @@ end`),
       rb(`
 puts RubyVM::InstructionSequence.compile("x = 1; y = 2; p x + y").disasm
 puts RubyVM::InstructionSequence.compile("x = 1; y = 2; p x.send(:+, y)").disasm`),
-      p("2. `opt_plus` の fast path（`vm_opt_plus`）と通常の C 関数呼び出しの両方にデバッグ出力を入れます。{{vm_insnhelper.c:7064|return rb_fix_plus_fix(recv, obj);}} の直前に下の 1 行目を、{{vm_insnhelper.c:3936|val = (*cfunc->invoker)(recv, argc, argv, cfunc->func);}} の直前に 2 行目を追加します。"),
+      p("2. `opt_plus` の Fixnum どうし用 fast path（`vm_opt_plus`）と通常の C 関数呼び出しの両方にデバッグ出力を入れます。{{vm_insnhelper.c:7064|return rb_fix_plus_fix(recv, obj);}} の直前に下の 1 行目を、{{vm_insnhelper.c:3936|val = (*cfunc->invoker)(recv, argc, argv, cfunc->func);}} の直前に 2 行目を追加します。"),
       c(`
 fprintf(stderr, "fast path\\n");
 if (me->def->original_id == idPLUS) fprintf(stderr, "cfunc +\\n");`),
@@ -1516,7 +1521,7 @@ p x + y`),
       },
     ],
     task: [
-      p("手順 2 でログを入れた fast path（整数どうしの加算）を通った回数を返す `RubyVM.opt_plus_count` を実装してください。"),
+      p("手順 2 でログを入れた fast path（Fixnum どうしの加算）を通った回数を返す `RubyVM.opt_plus_count` を実装してください。"),
       rb(`
 a = 1
 b = 2
@@ -1566,7 +1571,7 @@ RSpec.describe RubyVM do
     let(:a) { 1 }
     let(:b) { 2 }
 
-    context "整数どうしを + で足したとき" do
+    context "Fixnum どうしを + で足したとき" do
       it "1 増える" do
         x = a
         y = b
@@ -1608,7 +1613,7 @@ end`),
       rb(`
 puts RubyVM::InstructionSequence.compile("[1].size").disasm
 puts RubyVM::InstructionSequence.compile("[1].at(0)").disasm`),
-      p("2. {{vm_insnhelper.c:3936|val = (*cfunc->invoker)(recv, argc, argv, cfunc->func);}} の直前に、呼ばれた C メソッド名をすべて出力する次の 1 行を追加し、下のコードを実行します。どのメソッドが出力されるか確認します。"),
+      p("2. {{vm_insnhelper.c:3936|val = (*cfunc->invoker)(recv, argc, argv, cfunc->func);}} は、VM が `VM_METHOD_TYPE_CFUNC` のメソッドを呼び出す箇所です。この直前にメソッド名を出力する次の 1 行を追加し、下のコードでどのメソッドが出力されるか確認します。"),
       c(`fprintf(stderr, "cfunc %s\\n", rb_id2name(me->def->original_id));`),
       rb(`
 p 1 + 2
@@ -1691,7 +1696,7 @@ p RubyVM.cfunc_calls { [1].size }                 #=> []`),
     spec: spec(`
 RSpec.describe RubyVM do
   describe ".cfunc_calls" do
-    it "C の関数で書かれたメソッドを順に返す" do
+    it "C 実装のメソッドを順に返す" do
       expect(RubyVM.cfunc_calls { [1, 2].at(0); "a".upcase }).to eq([:at, :upcase])
     end
 
@@ -1746,7 +1751,7 @@ warn "-- 2 回目"
 p o.hello`),
       list(
         "1 回目の呼び出しではどの順に探索され、なぜ `C` が 2 回出力されたのかを確認します",
-        "2 回目の呼び出しで探索が行われないのはなぜか考えてみます（前の章で見たメソッドキャッシュ）",
+        "2 回目の呼び出しは別の呼び出し箇所なのでインラインキャッシュは外れますが、クラス側にもメソッドキャッシュ（`RCLASS_WRITABLE_CC_TBL`）があるため `search_method0` による探索が行われないことを確認します",
       ),
       note("`include` したモジュールは、そのモジュールを指す `T_ICLASS` という内部クラスとして継承チェーンに挿入されます。`prepend` すると、`C` 本来のメソッドテーブルは `C` の後ろに作られる origin（こちらも `T_ICLASS`）へ移ります。"),
       p("3. 手順 2 の行を元に戻し、{{class.c:2167|if (p != RCLASS_ORIGIN(p)) continue;}} の行を削除して手順 1 と同じコードを実行し、`ancestors` の変化を確認します。"),
@@ -1782,7 +1787,7 @@ p C.mixins    #=> [B, A, Kernel]`),
     hints: [note("`ancestors` の本体は `class.c` の {{class.c:2157|rb_mod_ancestors(VALUE mod)}}、登録は `object.c` の {{object.c:4657|rb_define_method(rb_cModule, \"ancestors\", rb_mod_ancestors, 0);}} です。同じ構成で `rb_mod_mixins` を追加し、`object.c` 側では `InitVM_Object` より前にプロトタイプ宣言を置いてください。")],
     answer: [
       diff("ruby/class.c", `
-@@ -2154,6 +2154,20 @@
+@@ -2154,6 +2154,23 @@
   */
  
  VALUE
@@ -1794,6 +1799,9 @@ p C.mixins    #=> [B, A, Kernel]`),
 +        if (p != RCLASS_ORIGIN(p)) continue;
 +        if (BUILTIN_TYPE(p) == T_ICLASS && RB_TYPE_P(METACLASS_OF(p), T_MODULE)) {
 +            rb_ary_push(ary, METACLASS_OF(p));
++        }
++        else if (BUILTIN_TYPE(p) == T_MODULE) {
++            rb_ary_push(ary, p);
 +        }
 +    }
 +    return ary;
@@ -1837,6 +1845,13 @@ RSpec.describe Module do
     context "BasicObject を直接継承したとき" do
       it "空の配列を返す" do
         expect(Class.new(BasicObject).mixins).to eq([])
+      end
+    end
+
+    context "モジュール自身に対して呼んだとき" do
+      it "自分自身も含めて返す" do
+        m = Module.new
+        expect(m.mixins).to eq([m])
       end
     end
   end
@@ -2167,13 +2182,13 @@ end`),
     slug: "tap-eval",
     title: "ブロックと self",
     body: [
-      p("前の章で見たローカル変数（`ep`）とあわせて、ブロックは定義された場所の `self` もセットで捕捉（`rb_captured_block`）しています。"),
+      p("前の章で見た環境ポインタ（`ep`）とあわせて、ブロックは定義された場所の `self` も `rb_captured_block` にセットで捕捉しています。"),
       p("1. `main.rb` に次のコードを書いて実行します。`instance_exec` のブロック内で、`self` と外側の変数 `x` がどのように参照されるか確認します。"),
       rb(`
 x = 10
 o = Object.new
 p o.instance_exec { [equal?(o), x] }`),
-      p("2. `instance_exec` は {{vm_eval.c:2282|new_captured.self = self;}} で、`rb_captured_block` が持つ `ep`（外側のローカル変数）は保ったまま `self` だけを差し替えて呼び出します。この行を削除して手順 1 と同じコードを実行し、結果の変化を確認します。"),
+      p("2. `instance_exec` は {{vm_eval.c:2282|new_captured.self = self;}} で、`rb_captured_block` が持つ `ep`（外側の環境ポインタ）は保ったまま `self` だけを差し替えて呼び出します。この行を削除して手順 1 と同じコードを実行し、結果の変化を確認します。"),
     ],
     refs: [
       {
@@ -2191,7 +2206,7 @@ p o.instance_exec { [equal?(o), x] }`),
 p [1, 2].tap_eval { push(3) } #=> [1, 2, 3]
 p [1, 2].tap { push(3) }      #=> NoMethodError`),
     ],
-    hints: [note("`instance_exec` の本体は `vm_eval.c` の `rb_obj_instance_exec` です。C 関数から呼び出すと、呼び出し元の関数に渡されたブロックがそのまま引き継がれます。登録先は {{vm_eval.c:2994|rb_define_method(rb_mKernel, \"public_send\", rb_f_public_send, -1);}} 付近です。")],
+    hints: [note("`instance_exec` の C API である `rb_obj_instance_exec(0, NULL, self)`（処理本体は `yield_under`、Ruby 側の登録関数は `rb_obj_instance_exec_internal`）を C 関数から呼び出すと、呼び出し元に渡されたブロックがそのまま引き継がれます。登録先は {{vm_eval.c:2994|rb_define_method(rb_mKernel, \"public_send\", rb_f_public_send, -1);}} 付近です。")],
     answer: [
       diff("ruby/vm_eval.c", `
 @@ -2967,6 +2967,13 @@
@@ -2201,7 +2216,7 @@ p [1, 2].tap { push(3) }      #=> NoMethodError`),
 +static VALUE
 +rb_obj_tap_eval(VALUE self)
 +{
-+    rb_obj_instance_exec(1, &self, self);
++    rb_obj_instance_exec(0, NULL, self);
 +    return self;
 +}
 +
@@ -2254,7 +2269,7 @@ pr = proc { |a, b| [a, b] }
 class Foo; end
 Foo.define_method(:m, pr)
 p((Foo.new.m(1) rescue $!))`),
-      p("3. `define_method` は、渡された proc を {{proc.c:3211|proc->header.is_lambda = TRUE;}} で lambda に変換しています。この行を削除して手順 2 と同じコードを実行し、結果が変わるか確認します。"),
+      p("3. `define_method` は、渡された proc を複製（`rb_proc_dup`）したうえで {{proc.c:3211|proc->header.is_lambda = TRUE;}} により lambda に変換しています。この行を削除して手順 2 と同じコードを実行し、結果が変わるか確認します。"),
       note("`is_lambda = TRUE;` を消したのに結果が変わらなかったのはなぜでしょうか？メソッドとして呼び出すときの VM の経路（課題のヒント）を追ってみてください。"),
     ],
     refs: [
@@ -2356,7 +2371,7 @@ p [[1, 2]].map { |a| a }
 p [[1, 2]].map { |a, | a }
 p proc { |a, b| [a, b] }.call([1, 2])
 p((lambda { |a, b| [a, b] }.call([1, 2]) rescue $!))`),
-      p("2. 配列を 1 つだけ受け取ったブロックは、{{vm_insnhelper.c:5544|calling->argc = vm_callee_setup_block_arg_arg0_splat(cfp, iseq, argv, arg0);}} で引数を自動展開しています。この行の直前に次の 1 行を追加して、手順 1 と同じコードを実行します。"),
+      p("2. 必須引数だけの単純なブロック（`rb_simple_iseq_p(iseq)` が真となる fast path）が配列（または `to_ary` で変換できるオブジェクト）を 1 つだけ受け取ったときは、{{vm_insnhelper.c:5544|calling->argc = vm_callee_setup_block_arg_arg0_splat(cfp, iseq, argv, arg0);}} で引数を自動展開しています。この行の直前に次の 1 行を追加して、手順 1 と同じコードを実行します。"),
       c(`fprintf(stderr, "splat\\n");`),
       note("`{ |a| a }` と `{ |a, | a }` で結果が分かれ、さらに `proc` と `lambda` でも挙動が違う理由を、`if` の条件式（`arg_setup_block` や `ambiguous_param0` など）から読み取ってみてください。"),
     ],
@@ -2371,7 +2386,7 @@ p((lambda { |a, b| [a, b] }.call([1, 2]) rescue $!))`),
       },
     ],
     task: [
-      p("`RubyVM.block_autosplat = false` が設定されている間だけ、ブロック引数の自動展開を無効にしてください。"),
+      p("`RubyVM.block_autosplat = false` が設定されている間だけ、単純なパラメータ構成（`rb_simple_iseq_p(iseq)` の fast path）のブロック引数の自動展開を無効にしてください（オプション引数や `*` などを持つブロックは `vm_args.c` 側を通るため対象外とします）。"),
       rb(`
 RubyVM.block_autosplat = false
 p [[1, 2]].map { |a, b| [a, b] } #=> [[[1, 2], nil]]
@@ -2447,7 +2462,7 @@ end`),
     intro: "第 3 部では、処理系の縦の流れから一歩離れて、CRuby のデータ構造の最適化や C API の面白い仕組みを取り上げます。",
     title: "String の内部表現と Copy-on-Write",
     body: [
-      p("1. 共有している文字列バッファを書き換える直前に独立コピーを作る {{string.c:301|str_make_independent(VALUE str)}} の先頭に次の 1 行を追加し、`main.rb` に下のコードを書いて実行します。"),
+      p("1. 共有バッファ（や静的バッファ）を持つ文字列を書き換える直前に独立コピーを作る {{string.c:301|str_make_independent(VALUE str)}}（実体は `str_make_independent_expand`）の先頭に次の 1 行を追加し、`main.rb` に下のコードを書いて実行します。"),
       c(`fprintf(stderr, "cow copy len=%ld\\n", RSTRING_LEN(str));`),
       rb(`
 s = "a" * 2000
@@ -2474,7 +2489,7 @@ s2 << "!"`),
       },
     ],
     task: [
-      p("文字列の内部表現に応じて `:embedded`・`:shared`・`:heap` のいずれかのシンボルを返す `String#storage_type` を実装してください。"),
+      p("文字列の内部表現に応じて、埋め込みなら `:embedded`、共有バッファを借りている状態なら `:shared`、独立したヒープバッファなら `:heap` のシンボルを返す `String#storage_type` を実装してください。"),
       rb(`
 p "hello".storage_type               #=> :embedded
 s = "a" * 2000
@@ -2485,7 +2500,7 @@ s2 << "!"
 p s2.storage_type                    #=> :heap`),
     ],
     hints: [
-      note("`string.c` には、埋め込み文字列かどうかを判定する `STR_EMBED_P(str)` と、他とバッファを共有しているかを判定する `STR_SHARED_P(str)` のマクロがあります。"),
+      note("`string.c` から利用できるインライン関数（`internal/string.h` 定義）に、埋め込み文字列かを判定する `STR_EMBED_P(str)` と、共有ルートからバッファを借りている状態（`STR_SHARED`）かを判定する `STR_SHARED_P(str)` があります。"),
       note("シンボルは `ID2SYM(rb_intern(\"embedded\"))` のように作れます。登録先は `Init_String` の {{string.c:16423|rb_define_method(rb_cString, \"dup\", rb_str_dup_m, 0);}} 付近です。"),
     ],
     answer: [
@@ -2578,7 +2593,7 @@ b << 999
 p b.shared?             #=> false`),
     ],
     hints: [
-      note("`array.c` には `ARY_SHARED_P(ary)` マクロがあります。真偽値は `RBOOL(ARY_SHARED_P(self))` で Ruby の `true`・`false` に変換できます。"),
+      note("`array.c` から利用できるインライン関数 `ARY_SHARED_P(ary)`（`internal/array.h` 定義）があります。真偽値は `RBOOL(ARY_SHARED_P(self))` で Ruby の `true`・`false` に変換できます。"),
       note("登録先は `Init_Array` の {{array.c:9052|rb_define_method(rb_cArray, \"push\", rb_ary_push_m, -1);}} 付近です。"),
     ],
     answer: [
@@ -2633,7 +2648,7 @@ end`),
     slug: "hash-sum-values",
     title: "Hash の反復処理",
     body: [
-      p("CRuby 内部のハッシュテーブル（`st_table` / `ar_table`）は、コールバック関数を渡して反復する `rb_hash_foreach` で走査します。"),
+      p("Ruby の `Hash` は内部で要素数に応じて `ar_table` と `st_table` を使い分けており、`Hash` の要素を走査するときはこれらの違いを隠蔽してコールバック関数で反復する `rb_hash_foreach` を使います。"),
       p("1. {{hash.c:3342|return ST_CONTINUE;}} を `return ST_STOP;` に書き換え、`main.rb` に次のコードを書いて実行します。反復処理がどう変わるか確認します。"),
       rb(`
 { a: 1, b: 2, c: 3 }.each_value { |v| p v }
@@ -2756,7 +2771,7 @@ p nil.inspect`),
 p nil.to_s   #=> "(nil)"
 p "x=#{nil}" #=> "x=(nil)"`),
     ],
-    hints: [note("C の文字列から Ruby の `String` を作るには `rb_str_new_cstr(\"hoge\")` のように書きます。")],
+    hints: [note("元の実装のように frozen かつ共有される US-ASCII 文字列を返すには、`rb_fstring_enc_lit(\"(nil)\", rb_usascii_encoding())` を使うか、`InitVM_Object`（`object.c:4626`）の `rb_cNilClass_to_s` の初期化を書き換えます（`rb_str_new_cstr` を使うと毎回新しい変更可能な ASCII-8BIT 文字列になります）。")],
     answer: [
       diff("ruby/object.c", `
 @@ -1428,7 +1428,7 @@
@@ -2764,7 +2779,7 @@ p "x=#{nil}" #=> "x=(nil)"`),
  rb_nil_to_s(VALUE obj)
  {
 -    return rb_cNilClass_to_s;
-+    return rb_str_new_cstr("(nil)");
++    return rb_fstring_enc_lit("(nil)", rb_usascii_encoding());
  }
  
  /*`),
@@ -2786,7 +2801,7 @@ end`),
     slug: "attr-predicate",
     title: "IVAR メソッド（attr_reader の仕組み）",
     body: [
-      p("CRuby のメソッドテーブルには、Ruby で書かれたメソッド（`ISEQ`）や C 関数（`CFUNC`）のほかに、インスタンス変数を読むだけの専用種別 `VM_METHOD_TYPE_IVAR` があります。"),
+      p("CRuby のメソッドテーブルには、Ruby で書かれたメソッド（`VM_METHOD_TYPE_ISEQ`）や C 関数（`VM_METHOD_TYPE_CFUNC`）のほかに、インスタンス変数を読むだけの専用種別 `VM_METHOD_TYPE_IVAR` があります。"),
       p("1. `main.rb` に次のコードを書いて実行します。`attr_reader` で定義したメソッドと `def` で定義したメソッドで、`TracePoint` のイベントがどう違うか確認します。"),
       rb(`
 class C
@@ -2899,7 +2914,7 @@ end`),
     slug: "define-method",
     title: "スコープの可視性（CREF）",
     body: [
-      p("クラス定義の中で `private` と書いたあとに定義したメソッドが private になるのは、CRuby が字句スコープごとのクラス参照情報（CREF）に現在の可視性（`scope_visi`）を保持しているためです。"),
+      p("クラス定義の中で `private` と書いたあとに定義したメソッドが private になるのは、CRuby がクラス・モジュール定義の字句的なネスト単位で持つクラス参照情報（CREF）に現在の可視性（`scope_visi`）を保持しているためです。"),
       p("1. `main.rb` に次のコードを書いて実行します。`private` の後ろで定義したメソッドと、クラスの外から `Foo.define_method` で定義したメソッドの可視性を確認します。"),
       rb(`
 class Foo
@@ -2940,7 +2955,7 @@ end
 p Vault.new.peek   #=> 42
 p Vault.new.secret #=> NoMethodError`),
     ],
-    hints: [note("`define_method` は `proc.c` の {{proc.c:5578|rb_define_method(rb_cModule, \"define_method\", rb_mod_define_method, -1);}} で登録されており、内部で `rb_mod_define_method_with_visibility(argc, argv, mod, &scope_visi)` を呼んでいます。")],
+    hints: [note("`define_method` は `proc.c` の {{proc.c:5578|rb_define_method(rb_cModule, \"define_method\", rb_mod_define_method, -1);}} で登録されており、内部で `rb_mod_define_method_with_visibility(argc, argv, mod, scope_visi)` を呼んでいます（固定の可視性を構造体で渡す書き方は直下の `rb_obj_define_method` も参考にしてください）。")],
     answer: [
       diff("ruby/proc.c", `
 @@ -5447,6 +5447,13 @@
@@ -3031,7 +3046,7 @@ p "ruby".try(:upcase)      #=> "RUBY"
 p 1.try(:+, 2)             #=> 3
 p nil.try(:no_such_method) #=> nil`),
     ],
-    hints: [note("`vm_eval.c` の `rb_check_funcall(recv, mid, argc, argv)` は、メソッドを呼べない場合に内部専用の特殊値 `Qundef` を返します。`Qundef` かどうかは `UNDEF_P(v)` で判定できます。登録先は `Init_vm_eval` の {{vm_eval.c:2994|rb_define_method(rb_mKernel, \"public_send\", rb_f_public_send, -1);}} 付近です。")],
+    hints: [note("`vm_eval.c` の `rb_check_funcall(recv, mid, argc, argv)` は、メソッドを呼べない場合に内部専用の特殊値 `Qundef` を返します（暗黙変換用 API のため `public_send` と異なり private メソッドも呼び出します）。`Qundef` かどうかは `UNDEF_P(v)` で判定できます。登録先は `Init_vm_eval` の {{vm_eval.c:2994|rb_define_method(rb_mKernel, \"public_send\", rb_f_public_send, -1);}} 付近です。")],
     answer: [
       diff("ruby/vm_eval.c", `
 @@ -2967,6 +2967,14 @@
