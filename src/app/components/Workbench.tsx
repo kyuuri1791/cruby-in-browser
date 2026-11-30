@@ -58,7 +58,7 @@ export default function Workbench({ current, specs, ref }: Props) {
   // 開いているファイル（タブは 1 つだけで、別のファイルを開くと差し替える）
   const [file, setFile] = useState<string | null>(MAIN);
   const explorer = useResizable(190, 120, 360, "x");
-  const panel = useResizable(340, 120, 640, "y", true);
+  const panel = useResizable(35, 15, 75, "y", true, "%");
   // C のファイル: 元の内容と、書き換えたものだけ
   const [originals, setOriginals] = useState<Record<string, string>>({});
   const [edits, setEdits] = useState<Record<string, string>>(() => {
@@ -347,7 +347,7 @@ export default function Workbench({ current, specs, ref }: Props) {
       </nav>
       <div {...explorer.handleProps} />
 
-      <div className="wb-main" style={{ gridTemplateRows: `auto auto minmax(0, 1fr) 1px ${panel.size}px` }}>
+      <div className="wb-main" style={{ gridTemplateRows: `auto auto minmax(0, 1fr) 1px clamp(120px, ${panel.size}%, calc(100% - 160px))` }}>
         <div className="wb-tabs" role="tablist" aria-label="開いているファイル">
           {file && (
             <div className="tab active">
