@@ -75,9 +75,6 @@ ${COMPILED.filter((c) => EDITABLE.some((e) => e.includedBy === c.name)).map((c) 
 out/%.o: ruby/%.c
 \t$(CC) $(CFLAGS) $(INCFLAGS) -c $< -o $@
 ${splits.length ? `
-# 大きなソースは bitcode を llvm-split で 8 分割し、変更があったパートだけ並列に機械語化・asyncify する。
-# vm.c はインライン展開を効かせて Asyncify のスタック消費を抑えるため、分割前に -O1 を通す。
-# 分けたものは別々の共有ライブラリにする。そのため llvm-split は、外に出したシンボルを hidden にしない（--default-visibility）
 out/%.bc: ruby/%.c
 \t$(CC) $(BCFLAGS) $(INCFLAGS) -emit-llvm -c $< -o $@
 ${[...new Set(splits)].map((n) => `

@@ -4,8 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Lesson } from "@/lib/lessons";
 import LessonBody, { Inline } from "./LessonBody";
 import LessonLayout from "./LessonLayout";
-import Workbench from "./WorkbenchClient";
-import type { WorkbenchHandle } from "./Workbench";
+import Workbench, { type WorkbenchHandle } from "./Workbench";
 
 const TITLE = "ブラウザで CRuby";
 

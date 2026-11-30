@@ -1,17 +1,27 @@
 // Ruby のソースの元の内容と、ユーザーが書き換えた内容（ページを開いている間だけメモリに持つ）
 "use client";
 
+import rawManifest from "../../public/cruby/assets/manifest.json";
+
 export type Manifest = {
   /** dir はブラウザの中で置くフォルダ（省略時は ruby） */
   editable: { name: string; label: string; dir?: string }[];
 };
 
-let manifestPromise: Promise<Manifest> | null = null;
-export const loadManifest = () =>
-  (manifestPromise ??= fetch("/cruby/assets/manifest.json", { cache: "no-cache" }).then((r) => {
-    if (!r.ok) throw new Error("manifest.json を読み込めませんでした");
-    return r.json() as Promise<Manifest>;
-  }));
+/** 初回描画からエクスプローラーに並べる C ファイル一覧（fetch 待ちによるちらつきを防ぐ） */
+export const INITIAL_MANIFEST: Manifest = {
+  editable: rawManifest.editable,
+};
+
+/** 起動直後の仮想ファイルシステムにあるファイル一覧（Worker の初期化完了前からエクスプローラーを揃える） */
+export const INITIAL_VFS_FILES: string[] = [
+  "ruby",
+  ...rawManifest.libs.map((l) => `lib/${l}`),
+  ...rawManifest.prebuilt,
+  ...rawManifest.editLibs.map(({ name }) => `out/${name}`),
+];
+
+export const loadManifest = (): Promise<Manifest> => Promise.resolve(INITIAL_MANIFEST);
 
 const originals = new Map<string, Promise<string>>();
 export function loadOriginal(name: string): Promise<string> {

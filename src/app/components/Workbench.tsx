@@ -5,7 +5,7 @@ import { useResizable } from "@/lib/useResizable";
 import CodeEditor, { type CodeEditorHandle } from "./CodeEditor";
 import { getRunner, RUN_TIME_LIMIT_MS, type OutputLine } from "@/lib/runner";
 import BinaryInfo from "./BinaryInfo";
-import { clearCEdits, getEdit, loadManifest, loadOriginal, setEdit, type Manifest } from "@/lib/sources";
+import { clearCEdits, getEdit, INITIAL_MANIFEST, INITIAL_VFS_FILES, loadOriginal, setEdit } from "@/lib/sources";
 import { specPath } from "@/lib/lessons";
 
 type Props = {
@@ -53,7 +53,7 @@ const isReadOnly = (name: string) => name === MAKEFILE || name === DOT_RSPEC || 
 
 export default function Workbench({ current, specs, ref }: Props) {
   const specFile = current.spec ? specPath(current.slug) : null;
-  const [manifest, setManifest] = useState<Manifest | null>(null);
+  const manifest = INITIAL_MANIFEST;
   const [loadError, setLoadError] = useState<string | null>(null);
   // 開いているファイル（タブは 1 つだけで、別のファイルを開くと差し替える）
   const [file, setFile] = useState<string | null>(MAIN);
@@ -61,7 +61,14 @@ export default function Workbench({ current, specs, ref }: Props) {
   const panel = useResizable(340, 120, 640, "y", true);
   // C のファイル: 元の内容と、書き換えたものだけ
   const [originals, setOriginals] = useState<Record<string, string>>({});
-  const [edits, setEdits] = useState<Record<string, string>>({});
+  const [edits, setEdits] = useState<Record<string, string>>(() => {
+    const e: Record<string, string> = {};
+    for (const name of [...INITIAL_MANIFEST.editable.map((f) => f.name), MAKEFILE]) {
+      const t = getEdit(name);
+      if (t !== undefined) e[name] = t;
+    }
+    return e;
+  });
   // Ruby のファイル: 元の内容と、書き換えたものだけ。main.rb の最初の中身は空で、全ての章で同じものを使う
   const rbOriginals = useMemo(() => {
     const o: Record<string, string> = { [MAIN]: "" };
@@ -85,7 +92,7 @@ export default function Workbench({ current, specs, ref }: Props) {
   const [confirmRevert, setConfirmRevert] = useState(false);
   const [confirmRevertAll, setConfirmRevertAll] = useState(false);
   // Worker の中のファイル（本体、lib、.so、make が作った .o など）
-  const [vfsFiles, setVfsFiles] = useState<string[]>([]);
+  const [vfsFiles, setVfsFiles] = useState<string[]>(INITIAL_VFS_FILES);
   const [filesVersion, setFilesVersion] = useState(0);
   const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set(["bin", "lib", "out", "spec"]));
   const toggleFolder = (label: string) =>
@@ -107,35 +114,20 @@ export default function Workbench({ current, specs, ref }: Props) {
   const pendingGoto = useRef<{ line: number; col: number; anchor?: string } | null>(null);
   const outputRef = useRef<HTMLDivElement>(null);
 
-  // 最初に: マニフェスト、このページで書き換えた C のファイル、Makefile
+  // 最初に: Worker のウォームアップと Makefile の読み込み
   useEffect(() => {
     getRunner().warmup();
-    loadManifest()
-      .then((m) => {
-        setManifest(m);
-        const e: Record<string, string> = {};
-        for (const name of [...m.editable.map((f) => f.name), MAKEFILE]) {
-          const t = getEdit(name);
-          if (t !== undefined) e[name] = t;
-        }
-        setEdits(e);
-      })
-      .catch((err) => setLoadError(String(err.message ?? err)));
     loadOriginal(MAKEFILE)
       .then((text) => setOriginals((o) => ({ ...o, [MAKEFILE]: text })))
       .catch((err) => setLoadError(String(err.message ?? err)));
     // 最初の読み込みが落ち着いたら、C のソースを全部先に取っておく（開いたときに「読み込み中」を出さない）。
     // 失敗しても、開いたときにもう一度取りに行く
     const timer = setTimeout(() => {
-      loadManifest()
-        .then((m) => {
-          for (const { name } of m.editable) {
-            loadOriginal(name)
-              .then((text) => setOriginals((o) => (o[name] === undefined ? { ...o, [name]: text } : o)))
-              .catch(() => {});
-          }
-        })
-        .catch(() => {});
+      for (const { name } of INITIAL_MANIFEST.editable) {
+        loadOriginal(name)
+          .then((text) => setOriginals((o) => (o[name] === undefined ? { ...o, [name]: text } : o)))
+          .catch(() => {});
+      }
     }, 2000);
     return () => clearTimeout(timer);
   }, []);
