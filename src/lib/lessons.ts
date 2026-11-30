@@ -1603,7 +1603,7 @@ end`),
     slug: "cfunc-call",
     title: "C 関数呼び出しとキャッシュ",
     body: [
-      p("メソッド呼び出しには「特化命令」「Ruby で書かれた組み込みメソッド（ISEQ）」「C で書かれたメソッド（CFUNC）」の違いがあり、さらに呼び出し箇所ごとにメソッドキャッシュ（インラインキャッシュ）が働いています。"),
+      p("特化命令にならず通常の呼び出し命令（`opt_send_without_block` や `send` など）になったメソッド呼び出しは、探索したメソッドの種別（`VM_METHOD_TYPE_ISEQ`・`VM_METHOD_TYPE_CFUNC`・`VM_METHOD_TYPE_IVAR` など）に応じて呼び出し方が分かれます。また、呼び出し箇所ごとにメソッドキャッシュ（インラインキャッシュ）が働いています。"),
       p("1. `main.rb` に次のコードを書いて実行します。`size` と `at` の呼び出しが、それぞれどの命令になるか確認します。"),
       rb(`
 puts RubyVM::InstructionSequence.compile("[1].size").disasm
