@@ -123,8 +123,7 @@ button.link:hover { text-decoration: underline; background: none; }
 .lesson-text .refs { margin: 16px 0; padding-top: 12px; border-top: 1px solid var(--border); }
 .lesson-text .refs h2 { color: var(--muted); }
 .lesson-text .refs ul { margin: 0; padding-left: 1.2em; }
-.lesson-text .refs li { font-size: 13px; line-height: 1.65; margin-bottom: 6px; }
-.lesson-text .refs .ref-note { font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: 1px; }
+.lesson-text .refs li { font-size: 13px; line-height: 1.65; margin-bottom: 4px; }
 
 /* 解答例の差分（GitHub の差分の見た目） */
 .diffblock { margin: 0 0 12px; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }

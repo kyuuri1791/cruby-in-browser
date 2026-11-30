@@ -11,8 +11,8 @@ export type Block =
   /** 解答例の差分（diff -U3 の形。@@ の行・空白・+・- で始まる行） */
   | { type: "diff"; file: string; diff: string };
 
-/** 参考文献（人が書いた解説やリファレンス）。note には、何を読むための記事かや読む際の補足を 1 行で添える */
-export type Ref = { title: string; url: string; note?: string };
+/** 参考文献（人が書いた解説やリファレンス） */
+export type Ref = { title: string; url: string };
 
 export type Lesson = {
   slug: string;
@@ -86,7 +86,6 @@ p defined?(RUBY_COPYRIGHT)`),
       {
         title: "(2) MRI ソースコードの構造（Ruby Hack Challenge）",
         url: "https://github.com/ko1/rubyhackchallenge/blob/master/JA/2_mri_structure.md",
-        note: "CRuby のファイル構成や `Init_*` 関数によるクラス・定数登録の全体像をつかめます。",
       },
       {
         title: "rb_define_global_const（るりま）",
@@ -151,17 +150,14 @@ p 1 + 2`),
       {
         title: "Advent of Prism: Part 0 - Introduction（Kevin Newton）",
         url: "https://kddnewton.com/2023/11/30/advent-of-prism-part-0.html",
-        note: "現在の CRuby の標準パーサ Prism を読む連載の導入で、Prism の目的と連載の全体像がわかります。",
       },
       {
         title: "Prism（Kevin Newton）",
         url: "https://kddnewton.com/2024/01/23/prism.html",
-        note: "Prism 全体のアーキテクチャをコンパクトにまとめた解説です。",
       },
       {
         title: "第 11 章「状態付きスキャナ」（Ruby ソースコード完全解説）",
         url: "https://i.loveruby.net/ja/rhg/book/contextual.html",
-        note: "Ruby 1.8 時代の解説ですが、`p +2` と `x +2` のような文脈依存の字句解析の仕組みは今も共通しています。",
       },
     ],
     task: [
@@ -239,17 +235,14 @@ p "a" + "b"`),
       {
         title: "Advent of Prism: Part 13 - Calls (part 1)（Kevin Newton）",
         url: "https://kddnewton.com/2023/12/13/advent-of-prism-part-13.html",
-        note: "Ruby のあらゆるメソッド呼び出しや二項演算子が Prism の `CallNode` にどう表現されるかを解説しています。",
       },
       {
         title: "Parsing: How Ruby Understands Your Code（Pat Shaughnessy）",
         url: "https://patshaughnessy.net/2025/10/27/parsing-how-ruby-understands-your-code",
-        note: "Prism を前提に、トークンから AST が組み立てられる流れを図解付きで解説しています。",
       },
       {
         title: "第 10 章「パーサ」（Ruby ソースコード完全解説）",
         url: "https://i.loveruby.net/ja/rhg/book/parser.html",
-        note: "旧パーサ（Bison / parse.y）時代の解説ですが、Ruby の文法構造と AST の概念の入門に役立ちます。",
       },
     ],
     task: [
@@ -318,17 +311,14 @@ p [2].size`),
       {
         title: "Prism（Kevin Newton）",
         url: "https://kddnewton.com/2024/01/23/prism.html",
-        note: "Prism のノードが、CRuby のコンパイラで扱いやすいように設計されている点が載っています。",
       },
       {
         title: "Advent of Prism: Part 1 - Literals（Kevin Newton）",
         url: "https://kddnewton.com/2023/12/01/advent-of-prism-part-1.html",
-        note: "整数リテラルや文字列リテラルの AST ノード構造を解説しています。",
       },
       {
         title: "YARV Maniacs 【第 9 回】 特化命令（るびま）",
         url: "https://magazine.rubyist.net/articles/0017/0017-YarvManiacs.html",
-        note: "コンパイラが `+` などのメソッド呼び出しを通常の `send` ではなく `opt_plus` のような特化命令へ変換する仕組みの解説です。",
       },
     ],
     task: [
@@ -387,7 +377,7 @@ end`),
     title: "VM",
     body: [
       p("コンパイラが出力した命令列を実行するのが YARV（Ruby VM）です。"),
-      p("1. `main.rb` に次のコードを書いて実行します。`+` がどの VM 命令にコンパイルされているか確認します。"),
+      p("1. `main.rb` に次のコードを書いて実行します。`+` がどの命令にコンパイルされているか確認します。"),
       rb(`puts RubyVM::InstructionSequence.compile("p 1 + 2").disasm`),
       p("2. `opt_plus` 命令が呼ぶ fast path {{vm_insnhelper.c:7064|return rb_fix_plus_fix(recv, obj);}} の直前に次の 1 行を追加し、`main.rb` に下のコードを書いて実行します。どの式で `fast path` が出力されるか確認します。"),
       c(`fprintf(stderr, "fast path\\n");`),
@@ -401,17 +391,14 @@ p "a" + "b"`),
       {
         title: "Advent of YARV: Part 0 - Introduction（Kevin Newton）",
         url: "https://kddnewton.com/2022/11/30/advent-of-yarv-part-0.html",
-        note: "YARV がスタックマシンとして命令列をどう実行するかの導入記事です。",
       },
       {
         title: "Advent of YARV: Part 1 - Pushing onto the stack（Kevin Newton）",
         url: "https://kddnewton.com/2022/12/01/advent-of-yarv-part-1.html",
-        note: "`putobject` で値をスタックに積み、次の命令がそれを取り出す基本動作を解説しています。",
       },
       {
         title: "YARV Maniacs 【第 9 回】 特化命令（るびま）",
         url: "https://magazine.rubyist.net/articles/0017/0017-YarvManiacs.html",
-        note: "`opt_plus` がメソッド探索を省略して高速に実行できる条件と仕組みを解説しています。",
       },
     ],
     task: [
@@ -479,17 +466,14 @@ p 1.send(:+, 2)`),
       {
         title: "Advent of YARV: Part 6 - Calling methods (1)（Kevin Newton）",
         url: "https://kddnewton.com/2022/12/06/advent-of-yarv-part-6.html",
-        note: "メソッド探索・可視性のチェック・フレームの積み方など、YARV がメソッドを呼び出す流れを解説しています。",
       },
       {
         title: "(3) 演習：メソッドの追加（Ruby Hack Challenge）",
         url: "https://github.com/ko1/rubyhackchallenge/blob/master/JA/3_practice.md",
-        note: "`rb_define_method` で Ruby のクラスに C 関数を結びつける基本がまとまっています。",
       },
       {
         title: "第 15 章「メソッド」（Ruby ソースコード完全解説）",
         url: "https://i.loveruby.net/ja/rhg/book/method.html",
-        note: "Ruby 1.8 時代の解説ですが、メソッドテーブルと C 関数呼び出しの基本概念をつかむのに役立ちます。",
       },
     ],
     task: [
@@ -568,17 +552,14 @@ lex "1 if x"`),
       {
         title: "第 11 章「状態付きスキャナ」（Ruby ソースコード完全解説）",
         url: "https://i.loveruby.net/ja/rhg/book/contextual.html",
-        note: "Ruby 1.8 時代の解説ですが、`EXPR_BEG` / `EXPR_ARG` のような字句状態遷移の考え方は Prism でも引き継がれています。",
       },
       {
         title: "Advent of Prism: Part 7 - Control-flow（Kevin Newton）",
         url: "https://kddnewton.com/2023/12/07/advent-of-prism-part-7.html",
-        note: "通常の `if` と後置 `if`（modifier）が Prism でどう表現・処理されるかを解説しています。",
       },
       {
         title: "Prism（Kevin Newton）",
         url: "https://kddnewton.com/2024/01/23/prism.html",
-        note: "Prism の全体像（設計の方針やノードの作り）の解説です。",
       },
     ],
     task: [
@@ -641,7 +622,6 @@ p 12345678901234567890`),
       {
         title: "Advent of Prism: Part 1 - Literals（Kevin Newton）",
         url: "https://kddnewton.com/2023/12/01/advent-of-prism-part-1.html",
-        note: "数値リテラル（整数・浮動小数点数・有理数・複素数）の字句解析とノード表現の解説です。",
       },
       {
         title: "リテラル（るりま）",
@@ -708,7 +688,6 @@ p 1 - 2 * 3`),
       {
         title: "Pratt Parsers: Expression Parsing Made Easy（Bob Nystrom）",
         url: "https://journal.stuffwithstuff.com/2011/03/19/pratt-parsers-expression-parsing-made-easy/",
-        note: "Prism が採用している Pratt パーサ（結合力テーブルによる優先順位・左結合／右結合の実現）の定番解説です。",
       },
       {
         title: "演算子式（るりま）",
@@ -717,7 +696,6 @@ p 1 - 2 * 3`),
       {
         title: "第 10 章「パーサ」（Ruby ソースコード完全解説）",
         url: "https://i.loveruby.net/ja/rhg/book/parser.html",
-        note: "旧パーサ時代の解説ですが、構文解析における演算子優先順位の位置づけの参考にできます。",
       },
     ],
     task: [
@@ -783,17 +761,14 @@ p [1, 2].map { it * 2 }`),
       {
         title: "Advent of Prism: Part 3 - Reads（Kevin Newton）",
         url: "https://kddnewton.com/2023/12/03/advent-of-prism-part-3.html",
-        note: "ローカル変数参照とメソッド呼び出しノードの違いを Prism の視点で解説しています。",
       },
       {
         title: "Advent of Prism: Part 17 - Scopes（Kevin Newton）",
         url: "https://kddnewton.com/2023/12/17/advent-of-prism-part-17.html",
-        note: "パーサがスコープごとのローカル変数テーブルをどう管理しているかの解説です。",
       },
       {
         title: "第 12 章「構文木の構築」（Ruby ソースコード完全解説）",
         url: "https://i.loveruby.net/ja/rhg/book/syntree.html",
-        note: "Ruby 1.8 時代の解説ですが、パース時のローカル変数登録の考え方は今と同じです。",
       },
     ],
     task: [
@@ -854,17 +829,14 @@ p 1 + 2`),
       {
         title: "Prism（Kevin Newton）",
         url: "https://kddnewton.com/2024/01/23/prism.html",
-        note: "Prism のノードが、CRuby のコンパイラで扱いやすいように設計されている点が載っています。",
       },
       {
         title: "Advent of Prism: Part 13 - Calls (part 1)（Kevin Newton）",
         url: "https://kddnewton.com/2023/12/13/advent-of-prism-part-13.html",
-        note: "Ruby では `+` も通常のメソッド呼び出しであることが AST の形から確認できます。",
       },
       {
         title: "YARV Maniacs 【第 9 回】 特化命令（るびま）",
         url: "https://magazine.rubyist.net/articles/0017/0017-YarvManiacs.html",
-        note: "再定義可能な Ruby で安全に最適化を行うための特化命令の設計思想が解説されています。",
       },
     ],
     task: [
@@ -939,17 +911,14 @@ puts RubyVM::InstructionSequence.compile("x = 1; x.nil? ? :nil : :not_nil").disa
       {
         title: "Advent of YARV: Part 14 - Branching（Kevin Newton）",
         url: "https://kddnewton.com/2022/12/14/advent-of-yarv-part-14.html",
-        note: "`branchif`・`branchunless`・`branchnil`・`jump` など YARV の分岐命令の仕様を解説しています。",
       },
       {
         title: "Advent of Prism: Part 7 - Control-flow（Kevin Newton）",
         url: "https://kddnewton.com/2023/12/07/advent-of-prism-part-7.html",
-        note: "条件式や三項演算子の AST ノード構造を解説しています。",
       },
       {
         title: "YARV Maniacs 【第 9 回】 特化命令（るびま）",
         url: "https://magazine.rubyist.net/articles/0017/0017-YarvManiacs.html",
-        note: "特化命令が、メソッドが再定義されていないかを確かめてから速い経路を通る仕組みの解説です（`opt_nil_p` が入る前の 2006 年の記事です）。",
       },
     ],
     task: [
@@ -1009,33 +978,29 @@ end`),
   {
     slug: "stack-depth",
     section: "VM の実行モデル",
-    intro: "ここからは VM の実行モデルを深掘りします。「値・ローカル変数・呼び出しフレームは実行中にどこへ置かれ、命令はどう動くのか」を確かめます。",
+    intro: "ここからは VM の実行モデルを深掘りします。「値・ローカル変数・制御フレームは実行中にどこへ置かれ、命令はどう動くのか」を確かめます。",
     title: "VM のスタック",
     body: [
       p("1. `main.rb` に次のコードを書いて実行します。命令を 1 つずつ追いながら、スタックに積まれている値を手元で書き出してみてください。"),
       rb(`puts RubyVM::InstructionSequence.compile("a = 1; b = 2; p [a, b, a + b]").disasm`),
-      note("`putself` は `p` のレシーバ（`self`）をスタックに積みます。`setlocal` はスタックから値を取り出し、ローカル変数領域に格納します。`newarray 3` を実行する直前、スタックには値がいくつ積まれているでしょうか？"),
+      note("`putself` は `p` のレシーバ（`self`）をスタックに積みます。`setlocal` はスタックから値を取り出し、ローカル変数に格納します。`newarray 3` を実行する直前、スタックには値がいくつ積まれているでしょうか？"),
     ],
     refs: [
       {
         title: "Advent of YARV: Part 1 - Pushing onto the stack（Kevin Newton）",
         url: "https://kddnewton.com/2022/12/01/advent-of-yarv-part-1.html",
-        note: "YARV の値スタックの基本的な積まれ方・取り出し方を解説しています。",
       },
       {
         title: "Advent of YARV: Part 2 - Manipulating the stack（Kevin Newton）",
         url: "https://kddnewton.com/2022/12/02/advent-of-yarv-part-2.html",
-        note: "`dup` や `pop` などスタック操作命令の挙動を図解しています。",
       },
       {
         title: "YARV’s Internal Stack and Your Ruby Stack（Pat Shaughnessy）",
         url: "https://patshaughnessy.net/2025/11/10/yarvs-internal-stack-and-your-ruby-stack",
-        note: "YARV 内部スタックとローカル変数領域・フレームの関係が視覚的にわかります。",
       },
       {
         title: "Ruby VM Stack and Frame Layout（Ruby 公式ドキュメント）",
         url: "https://docs.ruby-lang.org/en/master/contributing/vm_stack_and_frames_md.html",
-        note: "`sp`・`ep`・`cfp` の正確なメモリレイアウトが載っている CRuby 開発者向けの公式リファレンスです。",
       },
     ],
     task: [
@@ -1050,7 +1015,7 @@ p f(1, 2) #=> 0`),
     ],
     hints: [
       note("C 関数の中では、`GET_EC()->cfp` がその関数自身のフレームを指します。`RUBY_VM_PREVIOUS_CONTROL_FRAME` を使うと、呼び出し元のフレームを取得できます。"),
-      note("フレームの `sp` がスタックの先頭を指します。ローカル変数領域の直後（スタックの底）は `vm_base_ptr(cfp)` で取得できます。メソッドの登録先は `vm.c` の {{vm.c:4781|rb_cRubyVM = rb_define_class(\"RubyVM\", rb_cObject);}} 付近です。"),
+      note("フレームの `sp` がスタックの先頭を指します。そのフレームのスタックの底（ローカル変数などの直後）は `vm_base_ptr(cfp)` で取得できます。メソッドの登録先は `vm.c` の {{vm.c:4781|rb_cRubyVM = rb_define_class(\"RubyVM\", rb_cObject);}} 付近です。"),
     ],
     answer: [
       diff("ruby/vm.c", `
@@ -1103,7 +1068,7 @@ end`),
     slug: "frame-depth",
     title: "フレーム",
     body: [
-      p("1. `main.rb` に次のコードを書いて実行します。メソッドやブロックを呼び出したとき、コールフレームがどのように積まれるか確認します。"),
+      p("1. `main.rb` に次のコードを書いて実行します。メソッドやブロックを呼び出したとき、制御フレームがどのように積まれるか確認します。"),
       rb(`
 def f(n) = n == 0 ? caller(0).size : f(n - 1)
 p f(0), f(3)
@@ -1116,17 +1081,14 @@ puts [1].map { caller(0) }`),
       {
         title: "Advent of YARV: Part 3 - Frames and events（Kevin Newton）",
         url: "https://kddnewton.com/2022/12/03/advent-of-yarv-part-3.html",
-        note: "コールフレーム（`rb_control_frame_t`）の役割と積まれ方を解説しています。",
       },
       {
         title: "Ruby VM Stack and Frame Layout（Ruby 公式ドキュメント）",
         url: "https://docs.ruby-lang.org/en/master/contributing/vm_stack_and_frames_md.html",
-        note: "VM スタックの両端から値スタックとフレームスタックが向かい合って伸びる構造が図解されています。",
       },
       {
         title: "第 14 章「コンテキスト」（Ruby ソースコード完全解説）",
         url: "https://i.loveruby.net/ja/rhg/book/module.html",
-        note: "Ruby 1.8 時代の解説ですが、実行コンテキストとフレームの概念的な背景を理解できます。",
       },
     ],
     task: [
@@ -1210,17 +1172,14 @@ puts RubyVM::InstructionSequence.compile("p [5, 5]").disasm`),
       {
         title: "Advent of YARV: Part 1 - Pushing onto the stack（Kevin Newton）",
         url: "https://kddnewton.com/2022/12/01/advent-of-yarv-part-1.html",
-        note: "`putobject` や `0`・`1` 向けの特化命令（operands unification）の仕組みを解説しています。",
       },
       {
         title: "Advent of YARV: Part 4 - Creating objects from the stack（Kevin Newton）",
         url: "https://kddnewton.com/2022/12/04/advent-of-yarv-part-4.html",
-        note: "`duparray` がリテラル配列をどう複製してスタックに積むかがわかります。",
       },
       {
         title: "YARV’s Internal Stack and Your Ruby Stack（Pat Shaughnessy）",
         url: "https://patshaughnessy.net/2025/11/10/yarvs-internal-stack-and-your-ruby-stack",
-        note: "命令がスタックトップ（`TOPN(0)`）を操作する様子を俯瞰できます。",
       },
     ],
     task: [
@@ -1332,12 +1291,10 @@ p(0 ? :true : :false)`),
       {
         title: "Advent of YARV: Part 14 - Branching（Kevin Newton）",
         url: "https://kddnewton.com/2022/12/14/advent-of-yarv-part-14.html",
-        note: "`branchif` と `branchunless` の使い分けや `JUMP(dst)` による PC 更新の仕組みを解説しています。",
       },
       {
         title: "Advent of YARV: Part 2 - Manipulating the stack（Kevin Newton）",
         url: "https://kddnewton.com/2022/12/02/advent-of-yarv-part-2.html",
-        note: "`||` の短絡評価で `dup` と `branchif` がどう組み合わさるかがわかります。",
       },
     ],
     task: [
@@ -1450,17 +1407,14 @@ p Object.new.object_id`),
       {
         title: "How Ruby Encodes References - Ruby Tiny Objects Explained（AppFolio Engineering）",
         url: "https://engineering.appfolio.com/appfolio-engineering/2019/6/25/how-ruby-encodes-references-ruby-tiny-objects-explained",
-        note: "タグ付きポインタによって Fixnum・Symbol・nil・true・false がポインタ値そのものに埋め込まれる仕組みの解説です。",
       },
       {
         title: "Ruby の object_id（Masaki Hara）",
         url: "https://speakerdeck.com/qnighy/rubynoobject-id",
-        note: "即値とヒープオブジェクトで `object_id` がどう決まるかをわかりやすく解説したスライドです。",
       },
       {
         title: "第 2 章「オブジェクト」（Ruby ソースコード完全解説）",
         url: "https://i.loveruby.net/ja/rhg/book/object.html",
-        note: "Ruby 1.8 時代の解説ですが、`VALUE` のビット表現と `SPECIAL_CONST_P` の基本設計は今も同じです。",
       },
     ],
     task: [
@@ -1555,12 +1509,10 @@ p x + y`),
       {
         title: "YARV Maniacs 【第 9 回】 特化命令（るびま）",
         url: "https://magazine.rubyist.net/articles/0017/0017-YarvManiacs.html",
-        note: "特化命令が基本演算子（BOP）の再定義フラグ（`ruby_vm_redefined_flag`）をチェックして安全にフォールバックする仕組みの解説です。",
       },
       {
         title: "Advent of YARV: Part 7 - Calling methods (2)（Kevin Newton）",
         url: "https://kddnewton.com/2022/12/07/advent-of-yarv-part-7.html",
-        note: "`opt_plus` をはじめとする最適化されたメソッド呼び出し命令の挙動を詳しく解説しています。",
       },
     ],
     task: [
@@ -1675,17 +1627,14 @@ p 1 + 2
       {
         title: "Advent of YARV: Part 6 - Calling methods (1)（Kevin Newton）",
         url: "https://kddnewton.com/2022/12/06/advent-of-yarv-part-6.html",
-        note: "`calldata`（呼び出しの情報とキャッシュ）やメソッドの種別など、メソッドディスパッチの全体像を解説しています。",
       },
       {
         title: "Advent of YARV: Part 7 - Calling methods (2)（Kevin Newton）",
         url: "https://kddnewton.com/2022/12/07/advent-of-yarv-part-7.html",
-        note: "`opt_size` などの特化命令と通常呼び出しの使い分けが解説されています。",
       },
       {
         title: "YARV Maniacs 【第 6 回】 YARV 命令セット (3) メソッドディスパッチ（るびま）",
         url: "https://magazine.rubyist.net/articles/0012/0012-YarvManiacs.html",
-        note: "メソッド探索や可視性のチェックなど、メソッドディスパッチの流れを日本語で学べます（2006 年の記事です）。",
       },
     ],
     task: [
@@ -1806,7 +1755,6 @@ p o.hello`),
       {
         title: "Better Know A Ruby Thing: Method Lookup（Noel Rappin）",
         url: "https://buttondown.com/noelrap/archive/better-know-a-ruby-thing-method-lookup",
-        note: "`include`・`prepend`・特異クラスがメソッド探索順序にどう影響するかを丁寧に解説しています。",
       },
       {
         title: "Module#prepend（るりま）",
@@ -1815,7 +1763,6 @@ p o.hello`),
       {
         title: "第 4 章「クラスとモジュール」（Ruby ソースコード完全解説）",
         url: "https://i.loveruby.net/ja/rhg/book/class.html",
-        note: "Ruby 1.8 時代（`prepend` 導入前）の解説ですが、`T_ICLASS` でモジュールを継承チェーンに組み込む発想の基礎が学べます。",
       },
     ],
     task: [
@@ -1935,12 +1882,10 @@ begin; Object.new.qux; rescue NoMethodError => e; p e; end`),
       {
         title: "Advent of YARV: Part 6 - Calling methods (1)（Kevin Newton）",
         url: "https://kddnewton.com/2022/12/06/advent-of-yarv-part-6.html",
-        note: "メソッドが見つからないときに `method_missing` を探す流れや、可視性のチェックに触れています。",
       },
       {
         title: "YARV Maniacs 【第 6 回】 YARV 命令セット (3) メソッドディスパッチ（るびま）",
         url: "https://magazine.rubyist.net/articles/0012/0012-YarvManiacs.html",
-        note: "可視性チェック（`VM_CALL_FCALL` など）とディスパッチ分岐の仕組みを解説しています。",
       },
     ],
     task: [
@@ -2017,17 +1962,14 @@ s2 = R.new(false)
       {
         title: "Performance impact of the memoization idiom on modern Ruby（Rails at Scale）",
         url: "https://railsatscale.com/2023-10-24-memoization-pattern-and-object-shapes/",
-        note: "Object Shapes の仕組みと、インスタンス変数の定義順がキャッシュ効率に与える影響をわかりやすく解説しています。",
       },
       {
         title: "Advent of YARV: Part 11 - Class and instance variables（Kevin Newton）",
         url: "https://kddnewton.com/2022/12/11/advent-of-yarv-part-11.html",
-        note: "`getinstancevariable` 命令とインラインキャッシュの仕組みを解説しています。",
       },
       {
         title: "Feature #18776: Object Shapes（Ruby Issue Tracking System）",
         url: "https://bugs.ruby-lang.org/issues/18776",
-        note: "CRuby に Object Shapes が導入された際の設計提案チケットです。",
       },
     ],
     task: [
@@ -2136,17 +2078,14 @@ p x
       {
         title: "Advent of YARV: Part 8 - Local variables (1)（Kevin Newton）",
         url: "https://kddnewton.com/2022/12/08/advent-of-yarv-part-8.html",
-        note: "`getlocal` と `level`・`idx`、そして環境ポインタ（EP）の基本を解説しています。",
       },
       {
         title: "Advent of YARV: Part 9 - Local variables (2)（Kevin Newton）",
         url: "https://kddnewton.com/2022/12/09/advent-of-yarv-part-9.html",
-        note: "ネストしたブロックが親スコープの EP をたどって変数を共有する仕組みを図解しています。",
       },
       {
         title: "Ruby VM Stack and Frame Layout（Ruby 公式ドキュメント）",
         url: "https://docs.ruby-lang.org/en/master/contributing/vm_stack_and_frames_md.html",
-        note: "EP が指す環境フレームの構造と、スタック上のローカル変数配置の公式ドキュメントです。",
       },
     ],
     task: [
@@ -2240,12 +2179,10 @@ p o.instance_exec { [equal?(o), x] }`),
       {
         title: "Understanding instance exec in ruby（BigBinary）",
         url: "https://www.bigbinary.com/blog/understanding-instance-exec-in-ruby",
-        note: "`instance_exec` がブロックの `self` を切り替えつつ外側のローカル変数も維持できる挙動の解説です。",
       },
       {
         title: "第 17 章「動的評価」（Ruby ソースコード完全解説）",
         url: "https://i.loveruby.net/ja/rhg/book/anyeval.html",
-        note: "Ruby 1.8 時代の解説ですが、`instance_eval` 系が `self` を差し替える仕組みの考え方は今も共通です。",
       },
     ],
     task: [
@@ -2328,12 +2265,10 @@ p((Foo.new.m(1) rescue $!))`),
       {
         title: "Feature #16499: define_method(non_lambda) should not change the semantics of the given Proc（Ruby Issue Tracking System）",
         url: "https://bugs.ruby-lang.org/issues/16499",
-        note: "`define_method` に non-lambda の Proc を渡したときの挙動をめぐる CRuby の議論です。",
       },
       {
         title: "第 16 章「ブロック」（Ruby ソースコード完全解説）",
         url: "https://i.loveruby.net/ja/rhg/book/iterator.html",
-        note: "Ruby 1.8 時代の解説ですが、ブロックを `Proc` オブジェクトへ変換する概念の理解に役立ちます。",
       },
     ],
     task: [
@@ -2433,7 +2368,6 @@ p((lambda { |a, b| [a, b] }.call([1, 2]) rescue $!))`),
       {
         title: "Advent of YARV: Part 17 - Method parameters（Kevin Newton）",
         url: "https://kddnewton.com/2022/12/17/advent-of-yarv-part-17.html",
-        note: "必須・オプションなど引数の種類ごとに、ISEQ での表し方と渡し方を解説しています。",
       },
     ],
     task: [
@@ -2529,17 +2463,14 @@ s2 << "!"`),
       {
         title: "Seeing double: how Ruby shares string values（Pat Shaughnessy）",
         url: "https://patshaughnessy.net/2012/1/18/seeing-double-how-ruby-shares-string-values",
-        note: "`RString` が文字列バッファを共有し、書き込み時にコピー（Copy-on-Write）する仕組みを図解した定番記事です。",
       },
       {
         title: "Feature #18239: Variable Width Allocation（Ruby Issue Tracking System）",
         url: "https://bugs.ruby-lang.org/issues/18239",
-        note: "現代の CRuby で短い文字列がサイズ可変スロットへ直接埋め込まれる仕組み（VWA）の提案チケットです。",
       },
       {
         title: "Feature #22186: Increase the embeddable size limit for substrings created by str_subseq()（Ruby Issue Tracking System）",
         url: "https://bugs.ruby-lang.org/issues/22186",
-        note: "`string.c` の `STR_COPY_MAX_EMBED_SIZE` のコメントで参照されている、部分文字列をコピーするか共有するかの境界の議論です。",
       },
     ],
     task: [
@@ -2625,17 +2556,14 @@ large[10..400]`),
       {
         title: "Feature #18239: Variable Width Allocation（Ruby Issue Tracking System）",
         url: "https://bugs.ruby-lang.org/issues/18239",
-        note: "文字列向けの Variable Width Allocation の提案です。配列も同じ仕組みで、小さいものはオブジェクトのスロットに埋め込まれます。",
       },
       {
         title: "第 2 章「オブジェクト」（Ruby ソースコード完全解説）",
         url: "https://i.loveruby.net/ja/rhg/book/object.html",
-        note: "Ruby 1.8 時代の解説ですが、`RArray` 構造体の基本レイアウトを掴むのに役立ちます。",
       },
       {
         title: "(3) 演習：メソッドの追加（Ruby Hack Challenge）",
         url: "https://github.com/ko1/rubyhackchallenge/blob/master/JA/3_practice.md",
-        note: "`array.c` に `rb_define_method` で組み込みメソッドを足す手順の基本です。",
       },
     ],
     task: [
@@ -2716,7 +2644,6 @@ p({ a: 1, b: 2, c: 3 }.values)`),
       {
         title: "第 3 章「名前と名前表」（Ruby ソースコード完全解説）",
         url: "https://i.loveruby.net/ja/rhg/book/name.html",
-        note: "Ruby 1.8 時代の解説ですが、`st_table` とコールバック関数（`ST_CONTINUE` / `ST_STOP`）の設計思想は今も健在です。",
       },
       {
         title: "Hash#each_value（るりま）",
@@ -2817,7 +2744,6 @@ p nil.inspect`),
       {
         title: "Advent of YARV: Part 5 - Changing object types on the stack（Kevin Newton）",
         url: "https://kddnewton.com/2022/12/05/advent-of-yarv-part-5.html",
-        note: "式展開で使われる `objtostring` や `anytostring` 命令の仕組みを解説しています。",
       },
       {
         title: "rb_str_new_cstr（るりま）",
@@ -2876,17 +2802,14 @@ TracePoint.new(:call, :c_call) { |tp| p [tp.event, tp.method_id] }.enable { c.x;
       {
         title: "Understanding why attr_accessor in Ruby is faster than a regular method（Dmitry Tsepelev）",
         url: "https://dmitrytsepelev.dev/attr-accessor-in-ruby",
-        note: "`VM_METHOD_TYPE_IVAR` / `VM_METHOD_TYPE_ATTRSET` が新しいフレームを積まずに直接インスタンス変数を読み書きする仕組みの解説です。",
       },
       {
         title: "Feature #19708: Support attr_reader :foo?（Ruby Issue Tracking System）",
         url: "https://bugs.ruby-lang.org/issues/19708",
-        note: "`?` で終わる述語メソッド版の `attr_reader` についての議論チケットです。",
       },
       {
         title: "Advent of YARV: Part 6 - Calling methods (1)（Kevin Newton）",
         url: "https://kddnewton.com/2022/12/06/advent-of-yarv-part-6.html",
-        note: "`ISEQ`・`CFUNC`・`IVAR`・`BMETHOD` など CRuby のメソッド種別一覧がまとまっています。",
       },
     ],
     task: [
@@ -2995,7 +2918,6 @@ p Foo.private_method_defined?(:c)`),
       {
         title: "Bug #19749: Confirm correct behaviour when attaching private method with #define_method（Ruby Issue Tracking System）",
         url: "https://bugs.ruby-lang.org/issues/19749",
-        note: "`define_method` が呼び出し元の CREF の可視性をどう参照するかに関する CRuby の議論です。",
       },
       {
         title: "Module#private（るりま）",
@@ -3004,7 +2926,6 @@ p Foo.private_method_defined?(:c)`),
       {
         title: "第 14 章「コンテキスト」（Ruby ソースコード完全解説）",
         url: "https://i.loveruby.net/ja/rhg/book/module.html",
-        note: "Ruby 1.8 時代の解説ですが、`CREF`（クラスネスト情報）の役割を理解する入門になります。",
       },
     ],
     task: [
@@ -3093,7 +3014,6 @@ p Array(o)`),
       {
         title: "Implicit Conversions（Ruby 公式ドキュメント）",
         url: "https://docs.ruby-lang.org/en/4.0/language/implicit_conversion_rdoc.html",
-        note: "`to_ary`・`to_a`・`to_str` などの暗黙変換プロトコルの一覧と仕様です。",
       },
       {
         title: "Object#respond_to_missing?（るりま）",
@@ -3102,7 +3022,6 @@ p Array(o)`),
       {
         title: "Bug #11465: Array#flatten calls to_ary on objects with method_missing even if respond_to_missing?(:to_ary) returns false（Ruby Issue Tracking System）",
         url: "https://bugs.ruby-lang.org/issues/11465",
-        note: "`rb_check_funcall` が `respond_to_missing?` をどう扱うようになったかの背景が読めます。",
       },
     ],
     task: [

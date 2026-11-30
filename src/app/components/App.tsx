@@ -107,7 +107,6 @@ export default function App({ lessons, initialSlug }: { lessons: Lesson[]; initi
                     {lesson.refs.map((r) => (
                       <li key={r.url}>
                         <a href={r.url} target="_blank">{r.title}</a>
-                        {r.note && <div className="ref-note"><Inline text={r.note} onLocate={locate} /></div>}
                       </li>
                     ))}
                   </ul>
