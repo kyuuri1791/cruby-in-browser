@@ -64,7 +64,7 @@ export const lessons: Lesson[] = [
       p("全体の構成は 3 部立てです。"),
       list(
         "第 1 部：`p 1 + 2` が字句解析・構文解析・コンパイル・VM 実行・C 関数呼び出しを通る流れを概観します",
-        "第 2 部：第 1 部で通る上記の 5 つの層を 1 つずつ深掘りします",
+        "第 2 部：第 1 部で通る上記5つを1つずつ深掘りします",
         "第 3 部：文字列・配列の内部最適化、Hash 反復、IVAR メソッド、可視性、暗黙変換などの補足トピックを扱います",
       ),
       note("GC と JIT は扱いません。標準ライブラリと RSpec はあらかじめ入っています。ページを再読み込みすると編集内容はすべて元に戻ります。"),
@@ -93,7 +93,7 @@ p defined?(RUBY_COPYRIGHT)`),
       },
     ],
     task: [
-      p("`RUBY_DESCRIPTION` の先頭にある `ruby` を `myruby` に変更してください。ビルド後、`bin/rspec` でテストが通ることを確認します。"),
+      p("`RUBY_DESCRIPTION` の先頭にある `ruby` が `myruby` になるように変更してみてください。ビルド後、`bin/rspec` でテストが通ることを確認します。"),
       rb(`
 p RUBY_DESCRIPTION #=> "myruby 4.1.0dev (...) +PRISM [wasm32-wasi]"`),
     ],
@@ -144,7 +144,7 @@ def lex(code)
 end
 lex "p 1 + 2"
 p 1 + 2`),
-      note("`+` のトークン種別を `MINUS` に変えたのに、`p 1 + 2` の結果はどうなりましたか？（その理由は次の「構文解析」の章でわかります。）"),
+      note("`+` のトークン種別を `MINUS` に変えたのに、`p 1 + 2` の結果はどうなりましたか？（その理由は次の「構文解析」の章で説明します。）"),
     ],
     refs: [
       {
@@ -205,12 +205,12 @@ end`),
     slug: "parser",
     title: "構文解析",
     body: [
-      p("前の章で切り出したトークン列から、構文木（AST）を組み立てるのが構文解析（Parser）です。"),
-      p("1. `main.rb` に次のコードを書いて実行します。`1 + 2` や `10 - 1` のような二項演算子が、メソッド呼び出しを表す `CallNode` として表現されていることを確認します。"),
+      p("字句解析により得られるトークン列から、構文木（AST）を組み立てる過程が構文解析です。"),
+      p("1. `main.rb` に次のコードを書いて実行します。`1 + 2` や `10 - 1` などの二項演算子が、どのように表現されているかを確認してみてください。"),
       rb(`
 pp Ruby::Prism.parse("p 1 + 2").value.statements.body[0]
 pp Ruby::Prism.parse("10 - 1").value.statements.body[0]`),
-      p("2. 二項演算子の `CallNode` を作る {{prism.c:2982|pm_call_node_binary_create(}} を読みます。特に {{prism.c:2998|node->name = pm_parser_constant_id_token(parser, operator);}} に注目してください。前の章でトークン種別を `MINUS` にしても `1 + 2` が 3 のままだったのは、メソッド名をトークン種別ではなく元ソースの文字列から決めていたためです。"),
+      p("2. 二項演算子の `CallNode` を作る {{prism.c:2982|pm_call_node_binary_create(}} を読みます。特に {{prism.c:2998|node->name = pm_parser_constant_id_token(parser, operator);}} に注目してみてください。前の章でトークン種別を `MINUS` にしても `1 + 2` が 3 のままだったのは、メソッド名をトークン種別ではなく元ソースの文字列から決めていたためです。"),
       p("3. {{prism.c:2991|node->receiver = receiver;}}・{{prism.c:2995|pm_arguments_node_arguments_append(parser->arena, arguments, argument);}} で `receiver` と `argument` を次のように入れ替え、`main.rb` に下のコードを書いて実行します。"),
       c(`
 node->receiver = argument;
@@ -291,7 +291,7 @@ end`),
     slug: "p-compile",
     title: "コンパイラ",
     body: [
-      p("構文木（AST）を YARV（Ruby VM）の命令列に変換するのがコンパイラです。"),
+      p("構文木をVMの命令列に変換するのがコンパイラです。"),
       p("1. `main.rb` に次のコードを書いて実行します。`p 1 + 2` の構文木と、そこから生成される命令列を見比べてみます。"),
       rb(`
 pp Ruby::Prism.parse("p 1 + 2").value
@@ -305,7 +305,7 @@ p "1 + 2"
 p [2].size`),
       p("3. 手順 2 の行を元に戻し、`main.rb` に次のコードを書いて実行します。続いて {{prism_compile.c:7565|if (pm_opt_str_freeze_p(iseq, node)) {}} の条件式を `if (0) {` に書き換えてもう一度実行し、命令列の変化を確認します。"),
       rb(`puts RubyVM::InstructionSequence.compile('"a".freeze').disasm`),
-      note("ここからの 3 章（コンパイラ・VM・C 関数）では、それぞれの層で `1 + 2` を `4` に変える課題を解きます。どの層で書き換えると `1 + 2`・`x + 2`・`1.send(:+, 2)` のどれに影響が出るかを見比べてみてください。"),
+      note("ここからの 3つの章(コンパイラ・VM・C 関数）では、それぞれで `1 + 2` を `4` に変える課題を解きます。どこで何を書き換えると、 `1 + 2`・`x + 2`・`1.send(:+, 2)` のどれに影響が出るかを見比べてみてください。"),
     ],
     refs: [
       {
@@ -322,7 +322,7 @@ p [2].size`),
       },
     ],
     task: [
-      p("整数リテラルどうしの `1 + 2` が `putobject 4` としてコンパイルされるようにしてください。"),
+      p("`1 + 2` が `putobject 4` としてコンパイルされるようにしてください。"),
       rb(`
 p 1 + 2         #=> 4
 x = 1
@@ -376,7 +376,7 @@ end`),
     slug: "p-vm",
     title: "VM",
     body: [
-      p("コンパイラが出力した命令列を実行するのが YARV（Ruby VM）です。"),
+      p("コンパイラが出力した命令列を実行するのがVMです。"),
       p("1. `main.rb` に次のコードを書いて実行します。`+` がどの命令にコンパイルされているか確認します。"),
       rb(`puts RubyVM::InstructionSequence.compile("p 1 + 2").disasm`),
       p("2. `opt_plus` 命令が呼ぶ `vm_opt_plus` のうち、Fixnum どうし用の fast path {{vm_insnhelper.c:7064|return rb_fix_plus_fix(recv, obj);}} の直前に次の 1 行を追加し、`main.rb` に下のコードを書いて実行します。どの式で `fast path` が出力されるか確認します。"),
@@ -452,15 +452,15 @@ end`),
     slug: "p-call",
     title: "C 関数",
     body: [
-      p("第 1 部の最後です。特化命令の fast path を使わず、通常のメソッド呼び出し経路を通ったとき、最終的にどの C 関数が実行されるかを確かめます。"),
-      p("1. C 実装のメソッドを呼び出す {{vm_insnhelper.c:3936|val = (*cfunc->invoker)(recv, argc, argv, cfunc->func);}} の直前に次の 1 行を追加し、`main.rb` に下のコードを書いて実行します。`cfunc +` がどちらの式で出力されるか確認します。"),
+      p("第 1 部の最後です。特化命令の fast path が使われず通常のメソッド呼び出し経路を通ったとき、最終的にどの C 関数が実行されるかを確かめます。"),
+      p("1. C 実装のメソッドを呼び出す {{vm_insnhelper.c:3936|val = (*cfunc->invoker)(recv, argc, argv, cfunc->func);}} の直前に次の 1 行を追加し、`main.rb` に下のコードを書いて実行します。`cfunc +` がどちらの式で出力されるかを確認してみてください。"),
       c(`if (me->def->original_id == idPLUS) fprintf(stderr, "cfunc +\\n");`),
       rb(`
 p 1 + 2
 p 1.send(:+, 2)`),
-      p("2. 手順 1 で追加した行を元に戻します。`Integer#+` は {{numeric.c:6557|rb_define_method(rb_cInteger, \"+\", rb_int_plus, 1);}} で登録されているので、その実体である {{numeric.c:4203|rb_int_plus(VALUE x, VALUE y)}} の先頭に次の 1 行を追加し、手順 1 と同じコードを実行します。"),
+      p("2. 手順 1 で追加した行を元に戻します。`Integer#+` は {{numeric.c:6557|rb_define_method(rb_cInteger, \"+\", rb_int_plus, 1);}} で登録されているので、その実体である {{numeric.c:4203|rb_int_plus(VALUE x, VALUE y)}} の先頭に次の 1 行を追加して手順 1 と同じコードを実行します。"),
       c(`fprintf(stderr, "rb_int_plus\\n");`),
-      note("`1 + 2` では `rb_int_plus` が呼ばれず、`1.send(:+, 2)` でだけ呼ばれたのはなぜでしょうか？前の章（VM）の `opt_plus` の経路と見比べてみてください。"),
+      note("`1 + 2` では `rb_int_plus` が呼ばれず、`1.send(:+, 2)` でだけ呼ばれたのはなぜでしょうか？1個前の章の `opt_plus` の経路と見比べてみてください。"),
     ],
     refs: [
       {
@@ -518,10 +518,10 @@ end`),
     slug: "keyword",
     part: "第 2 部　各層を深掘る",
     section: "字句解析と構文解析",
-    intro: "ここから第 2 部では、第 1 部で概観した 5 つの層を順に深掘りします。まずは字句解析と構文解析です。「同じ文字列が、なぜ文脈によって異なるトークンや構文木になるのか」を追いかけます。",
+    intro: "ここから第 2 部では、第 1 部で概観した内容について順に深掘りします。まずは字句解析と構文解析です。「同じ文字列が、なぜ文脈によって異なるトークンや構文木になるのか」を追いかけます。",
     title: "予約語と字句の状態",
     body: [
-      p("1. `main.rb` に次のコードを書いて実行します。同じ `+2` でも、文脈によってトークンの区切り方がどう変わるか確認します。"),
+      p("1. `main.rb` に次のコードを書いて実行します。同じ `+2` が、文脈によってトークンの区切り方がどのように変わるかを確認してみてください。"),
       rb(`
 def lex(code)
   puts code
@@ -529,7 +529,7 @@ def lex(code)
 end
 lex "p +2"
 lex "x = 1; p x +2"`),
-      p("2. `p +2` は `p(+2)`（`+2` を引数として `p` を呼ぶ式）として解釈されます。{{prism.c:10991|PM_WARN_AMBIGUOUS_FIRST_ARGUMENT_PLUS), true) : false)}} の `lex_state_spcarg_p` の判定により単項側の分岐に入り、直後が数字のとき `+2` が 1 つの数値トークンになります（引数を書ける状態で直前に空白があり、直後に空白がない場合）。"),
+      p("2. `p +2` は `p(+2)`（`+2` を引数とする `Kernel?.p` の呼び出し）として解釈されます。{{prism.c:10991|PM_WARN_AMBIGUOUS_FIRST_ARGUMENT_PLUS), true) : false)}} の `lex_state_spcarg_p` の判定により単項側の分岐に入り、直後が数字のとき `+2` が 1 つの数値トークンになります（引数を書ける状態で直前に空白があり、直後に空白がない場合）。"),
       p("この三項演算子全体を `false` に書き換えて次のコードを実行し、`+` のトークンと `p +2` の実行結果がどう変わるか確認します。"),
       rb(`
 def lex(code)
@@ -606,7 +606,7 @@ end`),
     slug: "numeric-suffix",
     title: "数値リテラル",
     body: [
-      p("1. `main.rb` に次のコードを書いて実行します。区切りの `_`・基数の接頭辞・サフィックスの付いた数値リテラルが、それぞれどのようなトークンになるか確認します。"),
+      p("1. `main.rb` に次のコードを書いて実行します。区切りの `_`・基数のprefix・suffixの付いた数値リテラルが、それぞれどのようなトークンになるか確認します。"),
       rb(`
 p Ruby::Prism.lex("1_000 0x10 3r 2i").value.map { |t, _| t.type }`),
       p("2. 多くの 10 進整数リテラルは、字句解析の途中で {{prism.c:8247|value = value * 10 + (uint64_t) (c - '0');}} が 1 桁ずつ数値に変換しています。この行を `value = value * 10;` に書き換えて次のコードを実行します。"),
@@ -616,7 +616,7 @@ p 1_2
 p 0x12
 p 12.5
 p 12345678901234567890`),
-      note("上の 5 つのうち、どれの値が変わり、どれが変わらなかったでしょうか？"),
+      note("上の 5 つのうちどれの値が変わり、どれが変わらなかったでしょうか？"),
     ],
     refs: [
       {
@@ -677,7 +677,7 @@ def tree(n) = n.type == :call_node && n.arguments ? "(#{tree(n.receiver)} #{n.na
 p tree(Ruby::Prism.parse("1 + 2 * 3").value.statements.body[0])
 p tree(Ruby::Prism.parse("1 - 2 - 3").value.statements.body[0])
 p tree(Ruby::Prism.parse("2 ** 3 ** 2").value.statements.body[0])`),
-      p("2. `+` の結合の強さ（優先順位）は {{prism.c:12785|[PM_TOKEN_PLUS] = LEFT_ASSOCIATIVE(PM_BINDING_POWER_TERM),}} で定義されています。`PM_BINDING_POWER_TERM` を `*` と同じ `PM_BINDING_POWER_FACTOR` に変更して次のコードを実行します。"),
+      p("2. `+` の結合の強さ（優先順位）は {{prism.c:12785|[PM_TOKEN_PLUS] = LEFT_ASSOCIATIVE(PM_BINDING_POWER_TERM),}} の辺りで扱われています。`PM_BINDING_POWER_TERM` を `*` と同じ `PM_BINDING_POWER_FACTOR` に変更して次のコードを実行します。"),
       rb(`
 p 1 + 2 * 3
 p 2 * 3 + 1
@@ -739,7 +739,7 @@ end`),
     title: "変数か、メソッド呼び出しか",
     body: [
       p("Ruby では括弧を省略してメソッドを呼べるため、ただの `foo` がローカル変数なのかメソッド呼び出しなのかを構文解析の時点で決める必要があります。"),
-      p("1. `main.rb` に次のコードを書いて実行します。同じ `foo` が、どのような書き方のときにローカル変数として解釈されるか確認します。"),
+      p("1. `main.rb` に次のコードを書いて実行します。`foo` がどのような書き方のときにローカル変数として解釈されるか確認します。"),
       rb(`
 def kind(code) = puts "#{code.ljust(22)} #{Ruby::Prism.parse(code).value.statements.body.last.type}"
 kind "foo"
@@ -749,7 +749,7 @@ kind "foo = 1; foo"
 kind "foo = 1 if false; foo"
 foo = 1 if false
 p foo`),
-      p("2. `main.rb` に次のコードを書いて実行します。ローカル変数として代入していない `it` が、ブロックの中でどう解釈されるか確認します。"),
+      p("2. `main.rb` に次のコードを書いて実行します。`it` がブロックの中でどう解釈されるかを確認します。"),
       rb(`p Ruby::Prism.parse("[1].map { it }").value.statements.body[0].block.body.body[0].type`),
       p("3. 識別子をローカル変数として扱うかは `parse_variable` が判定しており、名前が `it` かどうかを {{prism.c:16772|pm_token_is_it(parser->previous.start, parser->previous.end)) {}} で調べています。この行を `} else if (0) {` に書き換えて下のコードを実行します。"),
       rb(`
@@ -1072,12 +1072,12 @@ end`),
     slug: "frame-depth",
     title: "フレーム",
     body: [
-      p("1. `main.rb` に次のコードを書いて実行します。メソッドやブロックを呼び出したとき、制御フレームがどのように積まれるか確認します。"),
+      p("1. `main.rb` に次のコードを書いて実行します。メソッドやブロックを呼び出したとき、制御フレームがどのように積まれるかを確認します。"),
       rb(`
 def f(n) = n == 0 ? caller(0).size : f(n - 1)
 p f(0), f(3)
 puts [1].map { caller(0) }`),
-      p("2. `main.rb` に次のコードを書いて実行し、引数 `n` が命令列のローカル変数テーブルにどう配置されているか確認します。"),
+      p("2. `main.rb` に次のコードを書いて実行し、引数 `n` が命令列のローカル変数テーブルにどう配置されているかを確認します。"),
       rb(`puts RubyVM::InstructionSequence.compile("def f(n) = n").disasm`),
       note("`[1].map { ... }` のブロック内では、元のフレームから何段フレームが増えているでしょうか？"),
     ],
@@ -1289,7 +1289,7 @@ p(x || :or)
 p(0 ? :true : :false)`),
       p("3. `main.rb` に次のコードを書いて実行し、手順 2 で `0 ? :true : :false` の結果が変わらなかった理由を確認します。"),
       rb(`puts RubyVM::InstructionSequence.compile("0 ? :true : :false").disasm`),
-      note("`x || :or` は手順 2 の変更だけではなぜ変わらなかったのでしょうか？手順 1 の逆アセンブル結果と見比べてみてください。"),
+      note("`x || :or` は手順 2 の変更だけではなぜ変わらなかったのでしょうか？手順 1 の結果と見比べてみてください。"),
     ],
     refs: [
       {
@@ -1397,7 +1397,7 @@ end`),
     intro: "ここからはオブジェクトの内部表現とメソッド探索を深掘りします。",
     title: "VALUE と即値",
     body: [
-      p("まずはこれまで何度も登場してきた `VALUE`（`INT2FIX(1)` など）の正体を確認します。"),
+      p("まずはこれまで何度も登場してきた `VALUE`の実体を確認します。"),
       p("1. `main.rb` に次のコードを書いて実行します。値の種類によって `equal?` の結果や `object_id` の並び方がどう違うか確認します。"),
       rb(`
 p 1.equal?(1)
@@ -1861,7 +1861,7 @@ end`),
     slug: "method-missing",
     title: "method_missing と可視性",
     body: [
-      p("1. `main.rb` に次のコードを書いて実行します。存在しないメソッド `foo.unknown` だけでなく、private メソッドを外から呼んだ `foo.baz` がどう振る舞うか確認します。"),
+      p("1. `main.rb` に次のコードを書いて実行します。それぞれのメソッド呼び出しがどう振る舞うかを確認してみてください。"),
       rb(`
 class Foo
   def bar = :bar
@@ -1902,7 +1902,7 @@ begin; Object.new.qux; rescue NoMethodError => e; p e; end`),
         title: "YARV Maniacs 【第 6 回】 YARV 命令セット (3) メソッドディスパッチ（るびま）",
         url: "https://magazine.rubyist.net/articles/0012/0012-YarvManiacs.html",
       },
-    ],
+  ],
     task: [
       p("private メソッドを外から呼び出したときは、`method_missing` を経由せず、直接 `NoMethodError` を発生させるようにしてください。"),
       rb(`
@@ -2075,7 +2075,7 @@ end`),
     intro: "ここからは第 2 部の最後、ブロックと Proc の深掘りです。「ブロックは、なぜ外側のスコープのローカル変数や `self` を参照できるのか」を 2 章連続で追いかけます。",
     title: "クロージャと外側のローカル変数",
     body: [
-      p("1. `main.rb` に次のコードを書いて実行します。同じ変数 `x` を読む命令が、ブロックのネストの深さによってどう変わるか確認します。"),
+      p("1. `main.rb` に次のコードを書いて実行します。同じ変数 `x` を読む命令が、ブロックのネストの深さによってどう変わるかを確認してみてください。"),
       rb(`
 puts RubyVM::InstructionSequence.compile("x = 1; p x").disasm
 puts RubyVM::InstructionSequence.compile("x = 1; [1].each { p x }").disasm
@@ -2188,7 +2188,7 @@ end`),
 x = 10
 o = Object.new
 p o.instance_exec { [equal?(o), x] }`),
-      p("2. `instance_exec` は {{vm_eval.c:2282|new_captured.self = self;}} で、`rb_captured_block` が持つ `ep`（外側の環境ポインタ）は保ったまま `self` だけを差し替えて呼び出します。この行を削除して手順 1 と同じコードを実行し、結果の変化を確認します。"),
+      p("2. `instance_exec` は {{vm_eval.c:2282|new_captured.self = self;}} で、`rb_captured_block` が持つ `ep`（外側の環境ポインタ）は保ったまま `self` だけを差し替えて呼び出します。この行を削除して手順 1 と同じコードを実行し、結果の変化を確認してみてください。"),
     ],
     refs: [
       {
@@ -2256,7 +2256,7 @@ end`),
     slug: "bmethod-proc",
     title: "proc と lambda",
     body: [
-      p("1. `main.rb` に次のコードを書いて実行します。proc と lambda で `lambda?` や足りない引数の扱いがどう違うか確認します。"),
+      p("1. `main.rb` に次のコードを書いて実行します。proc, lambdaでProcオブジェクトを作った場合のそれぞれで `lambda?` や引数が足りなかった場合の扱いがどう違うかを確認します。"),
       rb(`
 pr = proc { |a, b| [a, b] }
 l = lambda { |a, b| [a, b] }
@@ -2459,7 +2459,7 @@ end`),
   {
     slug: "string-storage",
     part: "第 3 部　補足トピック",
-    intro: "第 3 部では、処理系の縦の流れから一歩離れて、CRuby のデータ構造の最適化や C API の面白い仕組みを取り上げます。",
+    intro: "第 3 部では処理系の縦の流れから一歩離れて、CRuby のデータ構造の最適化や C API の面白い仕組みを取り上げます。",
     title: "String の内部表現と Copy-on-Write",
     body: [
       p("1. 共有バッファ（や静的バッファ）を持つ文字列を書き換える直前に独立コピーを作る {{string.c:301|str_make_independent(VALUE str)}}（実体は `str_make_independent_expand`）の先頭に次の 1 行を追加し、`main.rb` に下のコードを書いて実行します。"),
@@ -2649,7 +2649,7 @@ end`),
     title: "Hash の反復処理",
     body: [
       p("Ruby の `Hash` は内部で要素数に応じて `ar_table` と `st_table` を使い分けており、`Hash` の要素を走査するときはこれらの違いを隠蔽してコールバック関数で反復する `rb_hash_foreach` を使います。"),
-      p("1. {{hash.c:3342|return ST_CONTINUE;}} を `return ST_STOP;` に書き換え、`main.rb` に次のコードを書いて実行します。反復処理がどう変わるか確認します。"),
+      p("1. {{hash.c:3342|return ST_CONTINUE;}} を `return ST_STOP;` に書き換え、`main.rb` に次のコードを書いて実行します。反復処理がどう変わるか確認してみてください。"),
       rb(`
 { a: 1, b: 2, c: 3 }.each_value { |v| p v }
 p({ a: 1, b: 2, c: 3 }.values)`),
@@ -2912,9 +2912,9 @@ end`),
   },
   {
     slug: "define-method",
-    title: "スコープの可視性（CREF）",
+    title: "スコープの可視性（cref）",
     body: [
-      p("クラス定義の中で `private` と書いたあとに定義したメソッドが private になるのは、CRuby がクラス・モジュール定義の字句的なネスト単位で持つクラス参照情報（CREF）に現在の可視性（`scope_visi`）を保持しているためです。"),
+      p("クラス定義の中で `private` と書いた後に定義したメソッドが private になるのは、Ruby がクラス・モジュール定義の字句的なネスト単位で持つクラス参照情報(cref)で現在の可視性(`scope_visi`)を保持しているためです。"),
       p("1. `main.rb` に次のコードを書いて実行します。`private` の後ろで定義したメソッドと、クラスの外から `Foo.define_method` で定義したメソッドの可視性を確認します。"),
       rb(`
 class Foo
@@ -2927,7 +2927,7 @@ Foo.define_method(:c) { 3 }
 p Foo.private_method_defined?(:a)
 p Foo.private_method_defined?(:b)
 p Foo.private_method_defined?(:c)`),
-      p("2. {{proc.c:3271|scope_visi = CREF_SCOPE_VISI(cref);}} の行を削除して手順 1 と同じコードを実行し、どのメソッドの可視性が変わるか確認します。"),
+      p("2. {{proc.c:3271|scope_visi = CREF_SCOPE_VISI(cref);}} の行を削除して手順 1 と同じコードを実行し、どのメソッドの可視性が変わるかを確認してみてください。"),
     ],
     refs: [
       {
