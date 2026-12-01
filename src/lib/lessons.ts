@@ -91,6 +91,14 @@ p defined?(RUBY_COPYRIGHT)`),
         title: "rb_define_global_const（るりま）",
         url: "https://docs.ruby-lang.org/ja/latest/function/rb_define_global_const.html",
       },
+      {
+        title: "Rubyプログラムの実行の全体像（Zenn）",
+        url: "https://zenn.dev/u_to/articles/20e8ae0a89dbe1",
+      },
+      {
+        title: "Walking around the ruby forest more deeply（やきとりい / Speaker Deck）",
+        url: "https://speakerdeck.com/yotii23/walking-around-the-ruby-forest-more-deeply",
+      },
     ],
     task: [
       p("`RUBY_DESCRIPTION` の先頭にある `ruby` が `myruby` になるように変更してください。ビルド後、`bin/rspec` でテストが通ることを確認します。"),
@@ -158,6 +166,14 @@ p 1 + 2`),
       {
         title: "第 11 章「状態付きスキャナ」（Ruby ソースコード完全解説）",
         url: "https://i.loveruby.net/ja/rhg/book/contextual.html",
+      },
+      {
+        title: "Rubyパーサーを一新するprism（旧YARP）プロジェクトの全容と将来（TechRacho 翻訳）",
+        url: "https://techracho.bpsinc.jp/hachi8833/2023_07_10/131808",
+      },
+      {
+        title: "The grand strategy of Ruby Parser（yui-knk / Speaker Deck）",
+        url: "https://speakerdeck.com/yui_knk/the-grand-strategy-of-ruby-parser",
       },
     ],
     task: [
@@ -244,6 +260,14 @@ p "a" + "b"`),
         title: "第 10 章「パーサ」（Ruby ソースコード完全解説）",
         url: "https://i.loveruby.net/ja/rhg/book/parser.html",
       },
+      {
+        title: "Ruby: 2024年までのPrismパーサーの長い歴史を振り返る（TechRacho 翻訳）",
+        url: "https://techracho.bpsinc.jp/hachi8833/2024_05_15/141871",
+      },
+      {
+        title: "たのしいparse.y（ydah / Speaker Deck）",
+        url: "https://speakerdeck.com/ydah/the-joy-of-parse-y",
+      },
     ],
     task: [
       p("`1.plus(2)` のようなメソッド呼び出し `plus` を、構文解析の段階でメソッド名 `:+` の `CallNode` としてパースするようにしてください。"),
@@ -319,6 +343,10 @@ p [2].size`),
       {
         title: "YARV Maniacs 【第 9 回】 特化命令（るびま）",
         url: "https://magazine.rubyist.net/articles/0017/0017-YarvManiacs.html",
+      },
+      {
+        title: "Rubyプログラムの実行の全体像（Zenn）",
+        url: "https://zenn.dev/u_to/articles/20e8ae0a89dbe1",
       },
     ],
     task: [
@@ -400,6 +428,18 @@ p "a" + "b"`),
         title: "YARV Maniacs 【第 9 回】 特化命令（るびま）",
         url: "https://magazine.rubyist.net/articles/0017/0017-YarvManiacs.html",
       },
+      {
+        title: "YARV Maniacs 【第 2 回】 VM ってなんだろう（るびま）",
+        url: "https://magazine.rubyist.net/articles/0007/0007-YarvManiacs.html",
+      },
+      {
+        title: "YARV instruction dispatch（k0kubun / Qiita）",
+        url: "https://qiita.com/k0kubun/items/dbb2f0979f19f76eed26",
+      },
+      {
+        title: "CRubyの命令ディスパッチのしくみ（utsubo / Speaker Deck）",
+        url: "https://speakerdeck.com/utsubo256/crubynoming-ling-deisupatutinosikumi",
+      },
     ],
     task: [
       p("`vm_opt_plus` で、整数の 1 と 2 を足したときだけ 4 を返すようにしてください。前の章と違い、変数どうしの `x + y` も 4 になることを確認します。"),
@@ -474,6 +514,10 @@ p 1.send(:+, 2)`),
       {
         title: "第 15 章「メソッド」（Ruby ソースコード完全解説）",
         url: "https://i.loveruby.net/ja/rhg/book/method.html",
+      },
+      {
+        title: "The Story of Method Lookup（k0kubun / Qiita）",
+        url: "https://qiita.com/k0kubun/items/d1c1a868913d76f61073",
       },
     ],
     task: [
@@ -560,6 +604,10 @@ lex "1 if x"`),
       {
         title: "Prism（Kevin Newton）",
         url: "https://kddnewton.com/2024/01/23/prism.html",
+      },
+      {
+        title: "たのしいparse.y（ydah / Speaker Deck）",
+        url: "https://speakerdeck.com/ydah/the-joy-of-parse-y",
       },
     ],
     task: [
@@ -697,6 +745,10 @@ p 1 - 2 * 3`),
         title: "第 10 章「パーサ」（Ruby ソースコード完全解説）",
         url: "https://i.loveruby.net/ja/rhg/book/parser.html",
       },
+      {
+        title: "RubyのパーサーにおけるBindingPower（Zenn）",
+        url: "https://zenn.dev/smartcamp/articles/7a0fc3d27f8ed1",
+      },
     ],
     task: [
       p("`**` を、`*` と同じ優先順位かつ左結合に変更してください。"),
@@ -770,6 +822,10 @@ p [1, 2].map { it * 2 }`),
         title: "第 12 章「構文木の構築」（Ruby ソースコード完全解説）",
         url: "https://i.loveruby.net/ja/rhg/book/syntree.html",
       },
+      {
+        title: "Ruby 3.4 ではデフォルトのブロックパラメータとして it が使える（Qiita）",
+        url: "https://qiita.com/QUANON/items/ab987824fe97cb338271",
+      },
     ],
     task: [
       p("ブロックの中で `that` を `it` と同じ暗黙のパラメータとして参照できるようにしてください（ここでは参照のみを対象とし、ブロック内で `that` に代入するケースは扱いません）。"),
@@ -837,6 +893,10 @@ p 1 + 2`),
       {
         title: "YARV Maniacs 【第 9 回】 特化命令（るびま）",
         url: "https://magazine.rubyist.net/articles/0017/0017-YarvManiacs.html",
+      },
+      {
+        title: "コンパイル時計算への招待（take_cheeze / Speaker Deck）",
+        url: "https://speakerdeck.com/takecheeze/konpairushi-ji-suan-hefalsezhao-dai",
       },
     ],
     task: [
@@ -919,6 +979,10 @@ puts RubyVM::InstructionSequence.compile("x = 1; x.nil? ? :nil : :not_nil").disa
       {
         title: "YARV Maniacs 【第 9 回】 特化命令（るびま）",
         url: "https://magazine.rubyist.net/articles/0017/0017-YarvManiacs.html",
+      },
+      {
+        title: "YARV Maniacs 【第 7 回】 YARV 命令セット (4) 分岐（るびま）",
+        url: "https://magazine.rubyist.net/articles/0013/0013-YarvManiacs.html",
       },
     ],
     task: [
@@ -1005,6 +1069,10 @@ end`),
       {
         title: "Ruby VM Stack and Frame Layout（Ruby 公式ドキュメント）",
         url: "https://docs.ruby-lang.org/en/master/contributing/vm_stack_and_frames_md.html",
+      },
+      {
+        title: "YARV Maniacs 【第 4 回】 命令セット (1) YARV 命令セットの初歩の初歩（るびま）",
+        url: "https://magazine.rubyist.net/articles/0009/0009-YarvManiacs.html",
       },
     ],
     task: [
@@ -1093,6 +1161,10 @@ puts [1].map { caller(0) }`),
       {
         title: "第 14 章「コンテキスト」（Ruby ソースコード完全解説）",
         url: "https://i.loveruby.net/ja/rhg/book/module.html",
+      },
+      {
+        title: "Rubyの大域脱出はどのように実現されているか（k0kubun / Qiita）",
+        url: "https://qiita.com/k0kubun/items/695a52e3f30b79746f8b",
       },
     ],
     task: [
@@ -1184,6 +1256,14 @@ puts RubyVM::InstructionSequence.compile("p [5, 5]").disasm`),
       {
         title: "YARV’s Internal Stack and Your Ruby Stack（Pat Shaughnessy）",
         url: "https://patshaughnessy.net/2025/11/10/yarvs-internal-stack-and-your-ruby-stack",
+      },
+      {
+        title: "YARV Maniacs 【第 3 回】 命令ディスパッチの高速化（るびま）",
+        url: "https://magazine.rubyist.net/articles/0008/0008-YarvManiacs.html",
+      },
+      {
+        title: "YARV Maniacs 【第 5 回】 命令セット (2) リテラル・変数・定数（るびま）",
+        url: "https://magazine.rubyist.net/articles/0010/0010-YarvManiacs.html",
       },
     ],
     task: [
@@ -1299,6 +1379,10 @@ p(0 ? :true : :false)`),
       {
         title: "Advent of YARV: Part 2 - Manipulating the stack（Kevin Newton）",
         url: "https://kddnewton.com/2022/12/02/advent-of-yarv-part-2.html",
+      },
+      {
+        title: "YARV Maniacs 【第 7 回】 YARV 命令セット (4) 分岐（るびま）",
+        url: "https://magazine.rubyist.net/articles/0013/0013-YarvManiacs.html",
       },
     ],
     task: [
@@ -1420,6 +1504,14 @@ p Object.new.object_id`),
         title: "第 2 章「オブジェクト」（Ruby ソースコード完全解説）",
         url: "https://i.loveruby.net/ja/rhg/book/object.html",
       },
+      {
+        title: "Ruby におけるメモリの話（Qiita）",
+        url: "https://qiita.com/kamina_zzz/items/0540f663832e07ee1b10",
+      },
+      {
+        title: "Down the rb_newobj() Rabbit Hole（Chris Kelly / Speaker Deck）",
+        url: "https://speakerdeck.com/amateurhuman/down-the-rb-newobj-rabbit-hole",
+      },
     ],
     task: [
       p("レシーバがヒープ上に確保されず `VALUE` に直接表現される値（即値・特殊定数）なら `true`、ヒープ上のオブジェクトなら `false` を返す `Kernel#immediate?` を実装してください。"),
@@ -1518,6 +1610,10 @@ p x + y`),
       {
         title: "Advent of YARV: Part 7 - Calling methods (2)（Kevin Newton）",
         url: "https://kddnewton.com/2022/12/07/advent-of-yarv-part-7.html",
+      },
+      {
+        title: "CRubyは最適化のためにメソッド再定義をどのようにチェックするか（k0kubun / Qiita）",
+        url: "https://qiita.com/k0kubun/items/255b965637bfef9536cb",
       },
     ],
     task: [
@@ -1640,6 +1736,14 @@ p 1 + 2
       {
         title: "YARV Maniacs 【第 6 回】 YARV 命令セット (3) メソッドディスパッチ（るびま）",
         url: "https://magazine.rubyist.net/articles/0012/0012-YarvManiacs.html",
+      },
+      {
+        title: "The Story of Method Lookup（k0kubun / Qiita）",
+        url: "https://qiita.com/k0kubun/items/d1c1a868913d76f61073",
+      },
+      {
+        title: "Rubyのextendであったこわい話（MasashiFujita / Speaker Deck）",
+        url: "https://speakerdeck.com/fujitamasashi255/rubynoextendhabu-i",
       },
     ],
     task: [
@@ -1768,6 +1872,14 @@ p o.hello`),
       {
         title: "第 4 章「クラスとモジュール」（Ruby ソースコード完全解説）",
         url: "https://i.loveruby.net/ja/rhg/book/class.html",
+      },
+      {
+        title: "The Story of Method Lookup（k0kubun / Qiita）",
+        url: "https://qiita.com/k0kubun/items/d1c1a868913d76f61073",
+      },
+      {
+        title: "Rubyのextendであったこわい話（MasashiFujita / Speaker Deck）",
+        url: "https://speakerdeck.com/fujitamasashi255/rubynoextendhabu-i",
       },
     ],
     task: [
@@ -1902,7 +2014,11 @@ begin; Object.new.qux; rescue NoMethodError => e; p e; end`),
         title: "YARV Maniacs 【第 6 回】 YARV 命令セット (3) メソッドディスパッチ（るびま）",
         url: "https://magazine.rubyist.net/articles/0012/0012-YarvManiacs.html",
       },
-  ],
+      {
+        title: "The Story of Method Lookup（k0kubun / Qiita）",
+        url: "https://qiita.com/k0kubun/items/d1c1a868913d76f61073",
+      },
+    ],
     task: [
       p("private メソッドを外から呼び出したときは、`method_missing` を経由せず、直接 `NoMethodError` を発生させるようにしてください。"),
       rb(`
@@ -1985,6 +2101,22 @@ s2 = R.new(false)
       {
         title: "Feature #18776: Object Shapes（Ruby Issue Tracking System）",
         url: "https://bugs.ruby-lang.org/issues/18776",
+      },
+      {
+        title: "Rubyオブジェクトの未来をつくる「シェイプ」とは（TechRacho 翻訳）",
+        url: "https://techracho.bpsinc.jp/hachi8833/2021_09_27/111656",
+      },
+      {
+        title: "Ruby: オブジェクトシェイプに優しいコードの書き方（TechRacho 翻訳）",
+        url: "https://techracho.bpsinc.jp/hachi8833/2023_10_31/136036",
+      },
+      {
+        title: "Don't @ Me! Faster Instance Variables with Object Shapes（Aaron Patterson / Speaker Deck）",
+        url: "https://speakerdeck.com/tenderlove/dont-at-me-faster-instance-variables-with-object-shapes",
+      },
+      {
+        title: "Speeding up Instance Variables in Ruby 3.3（Aaron Patterson / Speaker Deck）",
+        url: "https://speakerdeck.com/tenderlove/speeding-up-instance-variables-in-ruby-3-dot-3",
       },
     ],
     task: [
@@ -2102,6 +2234,14 @@ p x
         title: "Ruby VM Stack and Frame Layout（Ruby 公式ドキュメント）",
         url: "https://docs.ruby-lang.org/en/master/contributing/vm_stack_and_frames_md.html",
       },
+      {
+        title: "YARVのepはどのように作られるのか（k0kubun / Qiita）",
+        url: "https://qiita.com/k0kubun/items/6c35aa1a9c2e03c46b07",
+      },
+      {
+        title: "YARV Maniacs 【第 5 回】 命令セット (2) リテラル・変数・定数（るびま）",
+        url: "https://magazine.rubyist.net/articles/0010/0010-YarvManiacs.html",
+      },
     ],
     task: [
       p("ブロックの実行中に、外側のスコープのローカル変数を読み込んだ回数（`level > 0` の `getlocal` 系命令が実行された回数）を返す `RubyVM.outer_reads` を実装してください。"),
@@ -2199,6 +2339,10 @@ p o.instance_exec { [equal?(o), x] }`),
         title: "第 17 章「動的評価」（Ruby ソースコード完全解説）",
         url: "https://i.loveruby.net/ja/rhg/book/anyeval.html",
       },
+      {
+        title: "YARVのepはどのように作られるのか（k0kubun / Qiita）",
+        url: "https://qiita.com/k0kubun/items/6c35aa1a9c2e03c46b07",
+      },
     ],
     task: [
       p("ブロック内の `self` をレシーバに切り替えて実行し、最後にレシーバ自身を返す `Kernel#tap_eval` を実装してください。"),
@@ -2284,6 +2428,10 @@ p((Foo.new.m(1) rescue $!))`),
       {
         title: "第 16 章「ブロック」（Ruby ソースコード完全解説）",
         url: "https://i.loveruby.net/ja/rhg/book/iterator.html",
+      },
+      {
+        title: "Rubyの大域脱出はどのように実現されているか（k0kubun / Qiita）",
+        url: "https://qiita.com/k0kubun/items/695a52e3f30b79746f8b",
       },
     ],
     task: [
@@ -2487,6 +2635,14 @@ s2 << "!"`),
         title: "Feature #22186: Increase the embeddable size limit for substrings created by str_subseq()（Ruby Issue Tracking System）",
         url: "https://bugs.ruby-lang.org/issues/22186",
       },
+      {
+        title: "Rubyのメモリ管理方法2: Ruby 3.1の文字列の可変幅アロケーション（TechRacho 翻訳）",
+        url: "https://techracho.bpsinc.jp/hachi8833/2022_06_08/118447",
+      },
+      {
+        title: "Ruby におけるメモリの話（Qiita）",
+        url: "https://qiita.com/kamina_zzz/items/0540f663832e07ee1b10",
+      },
     ],
     task: [
       p("文字列の内部表現に応じて、埋め込みなら `:embedded`、共有バッファを借りている状態なら `:shared`、独立したヒープバッファなら `:heap` のシンボルを返す `String#storage_type` を実装してください。"),
@@ -2580,6 +2736,10 @@ large[10..400]`),
         title: "(3) 演習：メソッドの追加（Ruby Hack Challenge）",
         url: "https://github.com/ko1/rubyhackchallenge/blob/master/JA/3_practice.md",
       },
+      {
+        title: "rarray_value.pdf（morihirok / Speaker Deck）",
+        url: "https://speakerdeck.com/morihirok/rarray-value",
+      },
     ],
     task: [
       p("配列が内部バッファを共有している状態（`ARY_SHARED_P`）なら `true`、そうでなければ `false` を返す `Array#shared?` を実装してください。"),
@@ -2667,6 +2827,14 @@ p({ a: 1, b: 2, c: 3 }.values)`),
       {
         title: "rb_funcall（るりま）",
         url: "https://docs.ruby-lang.org/ja/latest/function/rb_funcall.html",
+      },
+      {
+        title: "RubyのHashを（小規模な場合に限って）高速化した話（TechRacho 翻訳）",
+        url: "https://techracho.bpsinc.jp/hachi8833/2026_09_17/159764",
+      },
+      {
+        title: "Bug #16676: #hash can change Hash object from ar_table to st_table（Ruby Issue Tracking System）",
+        url: "https://bugs.ruby-lang.org/issues/16676",
       },
     ],
     task: [
@@ -2763,6 +2931,10 @@ p nil.inspect`),
       {
         title: "rb_str_new_cstr（るりま）",
         url: "https://docs.ruby-lang.org/ja/latest/function/rb_str_new_cstr.html",
+      },
+      {
+        title: "Perfect Frozen String Literal（k0kubun / Qiita）",
+        url: "https://qiita.com/k0kubun/items/1c3e605645ba5ff683a1",
       },
     ],
     task: [
@@ -2941,6 +3113,10 @@ p Foo.private_method_defined?(:c)`),
       {
         title: "第 14 章「コンテキスト」（Ruby ソースコード完全解説）",
         url: "https://i.loveruby.net/ja/rhg/book/module.html",
+      },
+      {
+        title: "Rubyの定数が怖いなんて言わせない（Qiita）",
+        url: "https://qiita.com/fursich/items/a1b742795cf10eebc73f",
       },
     ],
     task: [
