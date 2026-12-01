@@ -93,7 +93,7 @@ p defined?(RUBY_COPYRIGHT)`),
       },
     ],
     task: [
-      p("`RUBY_DESCRIPTION` の先頭にある `ruby` が `myruby` になるように変更してみてください。ビルド後、`bin/rspec` でテストが通ることを確認します。"),
+      p("`RUBY_DESCRIPTION` の先頭にある `ruby` が `myruby` になるように変更してください。ビルド後、`bin/rspec` でテストが通ることを確認します。"),
       rb(`
 p RUBY_DESCRIPTION #=> "myruby 4.1.0dev (...) +PRISM [wasm32-wasi]"`),
     ],
